@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutorial: Playwright UI Testing from Scratch</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #ffffff;
+      color: #1f2328;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      line-height: 1.7;
+      padding: 40px 20px;
+    }
+    .container { max-width: 880px; margin: 0 auto; }
+    h1, h2, h3 { color: #1f2328; margin-top: 2em; }
+    h1 { font-size: 2em; border-bottom: 1px solid #d0d7de; padding-bottom: 0.3em; }
+    h2 { font-size: 1.5em; border-bottom: 1px solid #d8dee4; padding-bottom: 0.2em; }
+    p { margin: 1em 0; }
+    ul, ol { padding-left: 1.5em; margin: 0.5em 0; }
+    li { margin: 0.3em 0; }
+    hr { border: none; border-top: 1px solid #d0d7de; margin: 2em 0; }
+    blockquote {
+      border-left: 4px solid #d0d7de;
+      padding: 0.5em 1em;
+      margin: 1em 0;
+      color: #656d76;
+    }
+    /* Dark code blocks — keep the VS Code look */
+    pre {
+      background: #1e1e1e !important;
+      border-radius: 6px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 1em 0;
+    }
+    pre code {
+      font: 14px/1.5 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      background: none !important;
+      padding: 0 !important;
+      color: #d4d4d4;
+    }
+    /* Inline code — light, readable */
+    code {
+      background: #f3f4f6;
+      padding: 0.2em 0.4em;
+      border-radius: 3px;
+      font-size: 0.9em;
+      color: #1f2328;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1em 0;
+    }
+    th, td {
+      border: 1px solid #d0d7de;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th { background: #f6f8fa; color: #1f2328; }
+    a { color: #0969da; }
+    a:hover { text-decoration: underline; }
+    blockquote p { margin: 0.3em 0; }
+  </style>
+</head>
+<body>
+  <div class="container"><h1>Tutorial: Playwright UI Testing from Scratch</h1>
+<p><strong>Target audience</strong>: Complete beginners — no Playwright, no TypeScript knowledge assumed.<br>
+<strong>Format</strong>: Short, focused lessons with one takeaway each. Libraries installed incrementally as they&#39;re introduced.</p>
+<h2>Table of Contents</h2>
+<table>
+<thead>
+<tr>
+<th>Lesson</th>
+<th>Topic</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>What is Playwright?</td>
+<td>15 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Environment Setup</td>
+<td>30 min</td>
+</tr>
+<tr>
+<td>3</td>
+<td>What Did That Command Create?</td>
+<td>20 min</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Your First Playwright Test</td>
+<td>55 min</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Test Runner Basics</td>
+<td>40 min</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Locators</td>
+<td>65 min</td>
+</tr>
+<tr>
+<td>7</td>
+<td>iframes &amp; Shadow DOM</td>
+<td>20 min</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Actions</td>
+<td>35 min</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Assertions &amp; Auto-Waiting</td>
+<td>45 min</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Test Structure &amp; Hooks</td>
+<td>25 min</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Page Object Model</td>
+<td>60 min</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Custom Fixtures</td>
+<td>25 min</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Environment Variables (dotenv)</td>
+<td>20 min</td>
+</tr>
+<tr>
+<td>14</td>
+<td>BDD (playwright-bdd)</td>
+<td>65 min</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Allure Reporting</td>
+<td>25 min</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Cleaning Up the Config</td>
+<td>15 min</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Full Framework &amp; Best Practices</td>
+<td>30 min</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Running Tests</td>
+<td>10 min</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>~10 hours</strong></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Lesson 1 — What is Playwright &amp; Why Test Automation?</h2>
+<p><strong>Time</strong>: 15 min  </p>
+<ul>
+<li><strong>What is Playwright?</strong> — an open-source tool from Microsoft for automating web browsers. You write code that controls a browser just like a human would: clicking buttons, typing text, reading page content. Official docs: <a href="https://playwright.dev/docs/intro">https://playwright.dev/docs/intro</a></li>
+<li><strong>Why automate tests?</strong><ul>
+<li>Manual testing is slow and repetitive — you&#39;d have to log in, click around, and check results by hand every time</li>
+<li>Automated tests run in seconds and catch regressions before they reach users</li>
+<li>They run the same way every time — no human error or fatigue</li>
+</ul>
+</li>
+<li><strong>What can Playwright do?</strong><ul>
+<li>Run tests in Chromium (Chrome/Edge), Firefox, and WebKit (Safari) — one API, three browsers</li>
+<li>Take screenshots, record videos, capture network traffic</li>
+<li>Run tests in parallel — 10 tests finish as fast as the slowest one, not the sum of all 10</li>
+<li>Generate traces (a full debug log of every action, network request, and console message)</li>
+</ul>
+</li>
+<li><strong>What you&#39;ll build</strong> — by the end of this course, you&#39;ll have a professional test framework with:<ul>
+<li>Page Object Model (POM) — clean, reusable test code</li>
+<li>BDD (Gherkin) — plain-English test scenarios</li>
+<li>Custom fixtures — reusable test setup</li>
+<li>Allure reporting — rich, interactive test reports</li>
+<li>CI-ready configuration</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>Lesson 2 — Setting Up the Environment</h2>
+<p><strong>Time</strong>: 30 min<br><strong>Install</strong>: Node.js, npm, VS Code or Cursor</p>
+<ul>
+<li><p><strong>What is Node.js?</strong> — a JavaScript runtime. It lets you run JavaScript on your computer (not just in a browser). Playwright is a Node.js library.</p>
+</li>
+<li><p><strong>What is npm?</strong> — Node Package Manager. It downloads and manages libraries (dependencies) for your project.</p>
+</li>
+<li><p><strong>Install Node.js and npm</strong> (if not already installed):</p>
+<ol>
+<li>Go to <a href="https://nodejs.org">https://nodejs.org</a> (the LTS version is recommended)</li>
+<li>Download the Windows installer (.msi) and run it</li>
+<li>Follow the installer — leave all defaults checked (it adds <code>node</code> and <code>npm</code> to your PATH automatically)</li>
+<li>After installation, <strong>restart your terminal</strong> (or VS Code/Cursor) so the new PATH takes effect</li>
+</ol>
+</li>
+<li><p><strong>Install an editor</strong> — you need a code editor to write and manage your test files. Two good free options:</p>
+<ul>
+<li><strong>VS Code</strong> — download from <a href="https://code.visualstudio.com">https://code.visualstudio.com</a>. The installer is straightforward — keep all defaults.</li>
+<li><strong>Cursor</strong> — download from <a href="https://www.cursor.com">https://www.cursor.com</a>. It&#39;s built on VS Code with AI features built in. Same look and feel.</li>
+</ul>
+</li>
+<li><p><strong>Verify everything is installed</strong> — open a terminal (Command Prompt, PowerShell, or your editor&#39;s built-in terminal) and run:</p>
+<pre><code class="language-bash">node --version   # should show v20 or higher
+npm --version    # should show 10 or higher
+code --version   # if using VS Code — should show a version number
+</code></pre>
+<p>If <code>node</code> or <code>npm</code> is not recognized, restart your terminal and try again. If it still fails, restart your computer so the PATH change takes effect.</p>
+</li>
+<li><p><strong>Create the project</strong> — one command scaffolds everything:</p>
+<pre><code class="language-bash">mkdir playwright-ui-testing
+cd playwright-ui-testing
+npm init playwright@latest
+</code></pre>
+<ul>
+<li>You&#39;ll be asked: &quot;Do you want to use TypeScript?&quot; — select <strong>Yes</strong></li>
+<li>&quot;Where to put your tests?&quot; — keep the default <code>tests/</code></li>
+<li>&quot;Add a GitHub Actions workflow?&quot; — <strong>No</strong> (we&#39;ll cover CI separately)</li>
+<li>&quot;Install Playwright browsers?&quot; — <strong>Yes</strong> (downloads Chromium, Firefox, WebKit)</li>
+</ul>
+</li>
+<li><p><strong>What just happened?</strong> — the command created:</p>
+<ul>
+<li><code>package.json</code> — lists dependencies and scripts</li>
+<li><code>playwright.config.ts</code> — central configuration file</li>
+<li><code>tests/</code> — folder with a sample test</li>
+<li><code>node_modules/</code> — downloaded libraries (don&#39;t touch this)</li>
+<li>Browsers installed in a system cache</li>
+</ul>
+</li>
+<li><p><strong>Open in your editor</strong>:</p>
+<ul>
+<li>VS Code: run <code>code .</code> in the project folder, or open VS Code and use File → Open Folder</li>
+<li>Cursor: run <code>cursor .</code> in the project folder, or open Cursor and use File → Open Folder</li>
+</ul>
+</li>
+</ul>
+<h2>Lesson 3 — What Did That Command Create?</h2>
+<p><strong>Time</strong>: 20 min</p>
+<p>After running <code>npm init playwright@latest</code>, you&#39;ll see these files/folders. Here&#39;s what each one is:</p>
+<ul>
+<li><p><strong><code>playwright.config.ts</code></strong> — the main configuration file. It tells Playwright where your tests are, which browsers to use, and other settings like timeouts and screenshots.</p>
+</li>
+<li><p><strong><code>package.json</code></strong> — the project manifest. It lists the libraries your project depends on (<code>@playwright/test</code>), scripts you can run (<code>npx playwright test</code>), and metadata about the project.</p>
+</li>
+<li><p><strong><code>node_modules/</code></strong> — the folder where npm downloads and stores all the installed libraries. You never edit this folder manually. It should stay in <code>.gitignore</code>.</p>
+</li>
+<li><p><strong><code>tests/</code></strong> — the default folder where Playwright looks for test files (files ending in <code>.spec.ts</code> or <code>.test.ts</code>). You can change this in the config.</p>
+</li>
+<li><p><strong><code>playwright-report/</code></strong> — generated after a test run; contains the HTML report you can open in a browser.</p>
+</li>
+<li><p><strong><code>tsconfig.json</code></strong> (optional) — TypeScript configuration. <code>npm init playwright@latest</code> may not generate this file. If you want to add TypeScript-specific settings (strict mode, custom include paths), create it at the project root:</p>
+<pre><code class="language-json">{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ES2022&quot;,
+    &quot;module&quot;: &quot;commonjs&quot;,
+    &quot;lib&quot;: [&quot;ES2022&quot;],
+    &quot;strict&quot;: true,
+    &quot;esModuleInterop&quot;: true,
+    &quot;skipLibCheck&quot;: true,
+    &quot;forceConsistentCasingInFileNames&quot;: true,
+    &quot;resolveJsonModule&quot;: true,
+    &quot;outDir&quot;: &quot;./out&quot;,
+    &quot;types&quot;: [&quot;node&quot;]
+  },
+  &quot;include&quot;: [&quot;src/**/*.ts&quot;, &quot;playwright.config.ts&quot;],
+  &quot;exclude&quot;: [&quot;node_modules&quot;]
+}
+</code></pre>
+<p>Key settings:</p>
+<ul>
+<li><code>target: ES2022</code>, <code>module: commonjs</code> — compiles modern TypeScript to Node-compatible JavaScript</li>
+<li><code>strict: true</code> — catches more errors at compile time (e.g., null checks)</li>
+<li><code>include</code> — which files TypeScript type-checks (your source files + config)</li>
+<li>You rarely touch this file, but it&#39;s essential for IDE type-checking.</li>
+</ul>
+</li>
+<li><p><strong><code>.gitignore</code></strong> — tells Git which files/folders to ignore.  </p>
+<p><strong>What is Git?</strong> Git is a tool that tracks changes to your files and lets you upload your project to hosting platforms like GitHub or GitLab. This means your code lives on the cloud — safe if your laptop breaks, easy to share with teammates, and you can rewind to any previous version if something breaks.</p>
+<p><code>.gitignore</code> tells Git &quot;don&#39;t upload these files&quot; — things like secrets (<code>.env</code>), downloaded libraries (<code>node_modules/</code>), and generated reports. The <code>npm init</code> command creates a basic <code>.gitignore</code>. By the end of this course it will look like this:</p>
+<pre><code>node_modules/
+/playwright-report/
+/test-results/
+/allure-results/
+/allure-report/
+/.features-gen/
+/playwright/.cache/
+/playwright/.auth/
+/.env
+</code></pre>
+<p>Generated folders (<code>allure-results/</code>, <code>.features-gen/</code>, <code>playwright-report/</code>) don&#39;t need to be in Git — they&#39;re rebuilt when you run tests. Secrets (<code>.env</code>) stay local. Don&#39;t worry about memorizing these now; each entry will make sense when we add the tool that creates it.</p>
+</li>
+</ul>
+<hr>
+<h2>Lesson 4 — Your First Playwright Test</h2>
+<p><strong>Time</strong>: 55 min  </p>
+<ul>
+<li><p>What is a test file? A file ending in <code>.spec.ts</code> or <code>.test.ts</code>. <code>.ts</code> means TypeScript (JavaScript with types). Playwright automatically finds these files and runs them.</p>
+</li>
+<li><p>Walk through the simplest test line by line:</p>
+<pre><code class="language-ts">import { test, expect } from &#39;@playwright/test&#39;;
+</code></pre>
+<p>This pulls in the two things you need: <code>test</code> (to define a test) and <code>expect</code> (to check things).</p>
+<pre><code class="language-ts">test(&#39;has title&#39;, async ({ page }) =&gt; {
+</code></pre>
+<ul>
+<li><code>test(&#39;has title&#39;, ...)</code> — defines a test named &quot;has title&quot;</li>
+<li><code>async</code> — this function will use <code>await</code> inside (needed for operations that take time, like loading a page)</li>
+<li><code>({ page })</code> — Playwright gives your test a <code>page</code> object. The <code>page</code> represents a browser tab. The curly braces <code>{}</code> with <code>page</code> inside is called <strong>destructuring</strong> — you&#39;re pulling the <code>page</code> fixture out of the built-in set of tools Playwright provides.</li>
+</ul>
+<pre><code class="language-ts">await page.goto(&#39;https://www.saucedemo.com&#39;);
+</code></pre>
+<ul>
+<li><code>page.goto(...)</code> — tells the browser tab to navigate to a URL</li>
+<li><code>await</code> — wait for the page to finish loading before moving to the next line</li>
+</ul>
+<pre><code class="language-ts">test(&#39;has title&#39;, async ({ page }) =&gt; {
+  await page.goto(&#39;https://www.saucedemo.com&#39;);
+  await expect(page).toHaveTitle(&#39;Swag Labs&#39;);
+});
+</code></pre>
+<ul>
+<li><code>expect(page)</code> — &quot;I expect this page to have a certain property&quot;</li>
+<li><code>.toHaveTitle(&#39;Swag Labs&#39;)</code> — check that the page&#39;s <code>&lt;title&gt;</code> tag matches &quot;Swag Labs&quot;</li>
+<li>If it doesn&#39;t match, the test fails</li>
+</ul>
+</li>
+<li><p><strong>Set <code>baseURL</code></strong> — instead of writing the full URL in every test, set it once in <code>playwright.config.ts</code>:</p>
+<pre><code class="language-ts">export default defineConfig({
+  use: { baseURL: &#39;https://www.saucedemo.com&#39; },
+});
+</code></pre>
+<p>Now tests can use relative paths:</p>
+<pre><code class="language-ts">await page.goto(&#39;/&#39;); // same as &#39;https://www.saucedemo.com&#39;
+</code></pre>
+<p>One change in config updates every test — much cleaner.</p>
+</li>
+<li><p>Run it: <code>npx playwright test</code></p>
+<p>By default Playwright configures <strong>3 projects</strong> — Chromium, Firefox, and WebKit — so your single test runs <strong>three times</strong>, once in each browser. You&#39;ll see output like:</p>
+<pre><code>  ✓  1 [chromium] › test.spec.ts:3:6 › has title
+  ✓  2 [firefox] › test.spec.ts:3:6 › has title
+  ✓  3 [webkit] › test.spec.ts:3:6 › has title
+</code></pre>
+<p>This is great for cross-browser coverage, but for now keep things simple by removing Firefox and WebKit and keeping only Chromium. Open <code>playwright.config.ts</code> and replace the <code>projects</code> block with:</p>
+<pre><code class="language-ts">projects: [
+  {
+    name: &#39;chromium&#39;,
+    use: {
+      ...devices[&#39;Desktop Chrome&#39;],
+      viewport: { width: 1920, height: 1080 },
+    },
+  },
+],
+</code></pre>
+<p>Setting the viewport ensures your tests always run at a consistent screen size, so layout-dependent assertions don&#39;t randomly fail on smaller windows.</p>
+<pre><code class="language-ts">import { defineConfig, devices } from &#39;@playwright/test&#39;;
+</code></pre>
+<p>Now your test runs only in Chromium, once.</p>
+<ul>
+<li><code>npx</code> runs a command from the local project (not globally installed)</li>
+<li>If it passes, you get a green checkmark. If it fails, you get a red X with details on what went wrong.</li>
+</ul>
+</li>
+<li><p>What you&#39;re seeing in the terminal is the <strong>list reporter</strong> — it prints each test name and result as they run. Playwright also generates an <strong>HTML report</strong> in <code>playwright-report/</code> that you can open with <code>npx playwright show-report</code>.</p>
+<p>Configure reporters in <code>playwright.config.ts</code>:</p>
+<pre><code class="language-ts">reporter: [
+  [&#39;list&#39;],   // live terminal output
+  [&#39;html&#39;],   // browsable HTML report
+],
+</code></pre>
+<p>You can add more reporters later (like Allure) without removing these.</p>
+</li>
+<li><p>View the HTML report: <code>npx playwright show-report</code></p>
+<ul>
+<li>This opens <code>playwright-report/index.html</code> in your browser</li>
+<li>Shows all tests, pass/fail status, how long each took, and error details on failures</li>
+<li>Only opens manually — Playwright doesn&#39;t auto-open it when all tests pass</li>
+</ul>
+</li>
+<li><p><strong>Playwright VS Code extension</strong> — install &quot;Playwright Test for VS Code&quot; by Microsoft from the marketplace. It adds a testing sidebar where you can:</p>
+<ul>
+<li>Run or debug individual tests with one click (no terminal commands)</li>
+<li>See pass/fail status inline in your test file</li>
+<li>Pick locators by clicking elements in the browser</li>
+<li>Record test actions (codegen) directly from VS Code</li>
+<li>Great for beginners — less terminal, more visual feedback</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>Lesson 5 — Test Runner Basics</h2>
+<p><strong>Time</strong>: 40 min  </p>
+<ul>
+<li><p><code>test()</code> — defines a test case. <code>describe()</code> — groups related tests together.</p>
+<pre><code class="language-ts">import { test, expect } from &#39;@playwright/test&#39;;
+
+describe(&#39;Login&#39;, () =&gt; {
+  test(&#39;works with valid credentials&#39;, async ({ page }) =&gt; {
+    await page.goto(&#39;https://www.saucedemo.com&#39;);
+    // ... test steps
+  });
+
+  test(&#39;fails with wrong password&#39;, async ({ page }) =&gt; {
+    await page.goto(&#39;https://www.saucedemo.com&#39;);
+    // ... test steps
+  });
+
+  test(&#39;fails with wrong password&#39;, async ({ page }) =&gt; {
+    await page.goto(&#39;https://www.saucedemo.com&#39;);
+    // ... test steps
+  });
+});
+</code></pre>
+</li>
+<li><p><strong>Tagging non-BDD tests</strong> — add tags to tests so you can filter them in the HTML report or CLI. Pass a <code>tag</code> option to <code>test()</code>:</p>
+<pre><code class="language-ts">test(&#39;works with valid credentials&#39;, { tag: [&#39;@smoke&#39;, &#39;@core&#39;, &#39;@non-bdd-tests&#39;] }, async ({ page }) =&gt; {
+  // ...
+});
+
+test(&#39;fails with wrong password&#39;, { tag: [&#39;@extended&#39;, &#39;@non-bdd-tests&#39;] }, async ({ page }) =&gt; {
+  // ...
+});
+</code></pre>
+<p>Tags appear in the HTML report filter. Run by tag: <code>npx playwright test --grep &quot;@smoke&quot;</code></p>
+</li>
+<li><p><code>expect()</code> — makes an assertion. If it&#39;s false, the test fails. Common matchers:</p>
+<pre><code class="language-ts">expect(&#39;hello&#39;).toBe(&#39;hello&#39;); // exact match
+expect(&#39;hello world&#39;).toContain(&#39;world&#39;); // partial match
+expect(2 + 2).toEqual(4); // deep equality (objects, arrays)
+expect(true).toBeTruthy(); // truthy check
+</code></pre>
+</li>
+<li><p><code>async/await</code> — Playwright actions take time (loading pages, waiting for elements). <code>await</code> pauses until the action finishes:</p>
+<pre><code class="language-ts">// Wrong (test will fail before navigation completes):
+test(&#39;wrong&#39;, ({ page }) =&gt; {
+  page.goto(&#39;https://www.saucedemo.com&#39;); // missing await
+});
+
+// Right:
+test(&#39;right&#39;, async ({ page }) =&gt; {
+  await page.goto(&#39;https://www.saucedemo.com&#39;);
+});
+</code></pre>
+</li>
+<li><p>Demo: write a file with 3 tests — 2 that pass, 1 that fails on purpose — and watch the output show which passed and which didn&#39;t</p>
+</li>
+</ul>
+<hr>
+<h2>Lesson 6 — Locators: Finding Elements</h2>
+<p><strong>Time</strong>: 65 min  </p>
+<ul>
+<li><p>What is a locator? (a way to tell Playwright which element on the page to interact with)</p>
+</li>
+<li><p><strong>Playwright&#39;s own locators</strong> — preferred because they&#39;re built into the framework, resilient to DOM changes, and mimic how users find things:</p>
+<p><code>getByRole</code> — finds elements by their ARIA role (button, heading, link, textbox, etc.):</p>
+<pre><code class="language-html">&lt;button&gt;Login&lt;/button&gt;
+</code></pre>
+<pre><code class="language-ts">await page.getByRole(&#39;button&#39;, { name: &#39;Login&#39; }).click();
+</code></pre>
+<p>This is the #1 recommended locator. It finds the button by its role (<code>button</code>) and its accessible name (<code>Login</code>). Works for links (<code>&#39;link&#39;</code>), text inputs (<code>&#39;textbox&#39;</code>), checkboxes (<code>&#39;checkbox&#39;</code>), headings (<code>&#39;heading&#39;</code>), and more.</p>
+<p><code>getByText</code> — finds by visible text content:</p>
+<pre><code class="language-html">&lt;div&gt;Welcome back, User!&lt;/div&gt;
+</code></pre>
+<pre><code class="language-ts">await expect(page.getByText(&#39;Welcome back&#39;)).toBeVisible();
+</code></pre>
+<p>Useful for paragraphs, divs, spans — anything where you can see the text but there&#39;s no label or role.</p>
+<p><code>getByLabel</code> — finds form inputs by their <code>&lt;label&gt;</code> element:</p>
+<pre><code class="language-html">&lt;label for=&quot;email&quot;&gt;Email&lt;/label&gt; &lt;input id=&quot;email&quot; /&gt;
+</code></pre>
+<pre><code class="language-ts">await page.getByLabel(&#39;Email&#39;).fill(&#39;user@example.com&#39;);
+</code></pre>
+<p>Perfect for form fields. The <code>&lt;label&gt;</code> can wrap the input or use the <code>for</code> attribute — Playwright handles both.</p>
+<p><code>getByPlaceholder</code> — finds inputs by their placeholder text:</p>
+<pre><code class="language-html">&lt;input placeholder=&quot;Enter your name&quot; /&gt;
+</code></pre>
+<pre><code class="language-ts">await page.getByPlaceholder(&#39;Enter your name&#39;).fill(&#39;Alice&#39;);
+</code></pre>
+<p>Good for login forms and search bars where placeholders are unique.</p>
+<p><code>getByTestId</code> — finds by a custom data attribute (requires config):</p>
+<pre><code class="language-html">&lt;button data-testid=&quot;submit-btn&quot;&gt;Submit&lt;/button&gt;
+</code></pre>
+<pre><code class="language-ts">await page.getByTestId(&#39;submit-btn&#39;).click();
+</code></pre>
+<p>Most stable but requires developers to add <code>data-testid</code> attributes. Playwright uses <code>data-testid</code> by default — no config needed. If your team uses a different attribute (e.g., <code>data-test</code> or <code>data-cy</code>), set it in <code>playwright.config.ts</code> under <code>testIdAttribute</code>:</p>
+</li>
+<li><p><strong>Fallback locators</strong> — CSS and XPath, use when Playwright locators can&#39;t express what you need:</p>
+<pre><code class="language-ts">page.locator(&#39;#username&#39;); // CSS by id
+page.locator(&#39;.card&#39;); // CSS by class
+page.locator(&#39;button.primary&#39;); // CSS by tag + class
+page.locator(&#39;[data-type=&quot;user&quot;]&#39;); // CSS by any attribute
+page.locator(&#39;xpath=//button[text()=&quot;Login&quot;]&#39;); // XPath
+</code></pre>
+</li>
+<li><p><strong>Chaining &amp; filtering</strong> — narrow down when multiple elements match:</p>
+<pre><code class="language-ts">page.getByRole(&#39;listitem&#39;).filter({ hasText: &#39;Apple&#39; });
+page.locator(&#39;.product-row&#39;).filter({ has: page.getByRole(&#39;button&#39;) });
+page.getByRole(&#39;button&#39;).first();
+page.getByRole(&#39;button&#39;).last();
+page.getByRole(&#39;button&#39;).nth(2);
+</code></pre>
+</li>
+<li><p><strong>Why prefer Playwright locators over CSS/XPath?</strong></p>
+<ul>
+<li>Auto-waiting — they wait for the element to be visible and enabled before acting</li>
+<li>Accessibility-first — they find elements the way users and screen readers do</li>
+<li>Less brittle — a CSS class change won&#39;t break <code>getByRole</code>, but will break <code>.locator(&#39;.btn-primary&#39;)</code></li>
+</ul>
+</li>
+<li><p><strong>Playwright Test Generator (codegen)</strong> — if manually writing locators feels overwhelming, Playwright can generate the code for you. You just click around in a browser, and it writes the test.</p>
+<p><strong>How to use it:</strong></p>
+<ol>
+<li>Run this command in your terminal:<pre><code class="language-bash">npx playwright codegen https://www.saucedemo.com
+</code></pre>
+</li>
+<li>Two windows appear side by side:<ul>
+<li><strong>Left</strong>: the browser — you interact with the page normally (click, type, select)</li>
+<li><strong>Right</strong>: the code panel — Playwright writes the equivalent test code in real time</li>
+</ul>
+</li>
+<li>Every action you take generates a line of code. For example:<ul>
+<li>Click the Username field → <code>page.getByPlaceholder(&#39;Username&#39;).click()</code></li>
+<li>Type <code>standard_user</code> → <code>page.getByPlaceholder(&#39;Username&#39;).fill(&#39;standard_user&#39;)</code></li>
+<li>Click the Login button → <code>page.getByRole(&#39;button&#39;, { name: &#39;Login&#39; }).click()</code></li>
+</ul>
+</li>
+<li>Once you&#39;ve recorded the flow, copy the code from the panel and paste it into your test file</li>
+</ol>
+<p><strong>What if you make a wrong click?</strong> — just clear the generated code with the &quot;Clear&quot; button in the code panel and start over. No harm done.</p>
+<p><strong>Using codegen from VS Code (or Cursor)</strong> — the Playwright VS Code extension (installed in Lesson 4) has codegen built in:</p>
+<ul>
+<li>Open a test file</li>
+<li>Right-click anywhere in the file</li>
+<li>Select <strong>&quot;Record at cursor&quot;</strong> — the same browser + code panel opens, but the generated code is inserted directly into your file at the cursor position</li>
+</ul>
+<p><strong>When to use codegen:</strong></p>
+<ul>
+<li>Learning what locators Playwright finds for an element — instead of guessing, just click it and see what Playwright picks</li>
+<li>Quickly prototyping a test scenario — generate the rough flow, then clean it up later</li>
+<li>When you&#39;re stuck on a tricky element — codegen almost always finds a working locator</li>
+</ul>
+<blockquote>
+<p><strong>Tip</strong>: codegen generates working code, but it tends to be verbose with extra <code>click()</code> calls. Use it as a starting point — then simplify by removing unnecessary steps and using direct actions like <code>fill()</code> instead of <code>click()</code> + <code>type()</code>.</p>
+</blockquote>
+<p><strong>Try it now</strong>: run <code>npx playwright codegen https://www.saucedemo.com</code>, log in with <code>standard_user</code> / <code>secret_sauce</code>, and watch Playwright write the entire login test for you in seconds.</p>
+</li>
+<li><p>Demo: open a real page (e.g., saucedemo.com), use DevTools to inspect elements, write locators for username field, password field, and login button using <code>getByRole</code>, <code>getByPlaceholder</code>, and <code>getByLabel</code>. Then chain locators to find specific items in a list.</p>
+</li>
+</ul>
+<hr>
+<h2>Lesson 7 — iframes &amp; Shadow DOM</h2>
+<p><strong>Time</strong>: 20 min  </p>
+<ul>
+<li><p><strong>iframes</strong>: an <code>&lt;iframe&gt;</code> is a whole HTML page embedded inside another page. Normal locators on <code>page</code> can&#39;t see inside it.</p>
+<p>Example page with an iframe:</p>
+<pre><code class="language-html">&lt;iframe id=&quot;payment-widget&quot; src=&quot;https://checkout.example.com&quot;&gt;&lt;/iframe&gt;
+</code></pre>
+<pre><code class="language-ts">// Step 1 — create a FrameLocator targeting the iframe
+const paymentFrame = page.frameLocator(&#39;#payment-widget&#39;);
+
+// Step 2 — use the same locator methods on the frame
+await paymentFrame.getByPlaceholder(&#39;Card number&#39;).fill(&#39;4242 4242 4242 4242&#39;);
+await paymentFrame.getByPlaceholder(&#39;MM/YY&#39;).fill(&#39;12/28&#39;);
+await paymentFrame.getByRole(&#39;button&#39;, { name: &#39;Pay&#39; }).click();
+</code></pre>
+<p>Key points:</p>
+<ul>
+<li><code>frameLocator</code> supports ALL the same locators: <code>getByRole</code>, <code>getByText</code>, <code>getByLabel</code>, <code>getByPlaceholder</code>, <code>locator()</code>, etc.</li>
+<li>You can chain like <code>page.frameLocator(&#39;#a&#39;).frameLocator(&#39;#b&#39;)</code> for nested iframes</li>
+<li>For a plain <code>&lt;iframe&gt;</code> without <code>id</code> or <code>src</code>, use <code>page.frameLocator(&#39;css=iframe&#39;)</code></li>
+</ul>
+</li>
+<li><p><strong>Shadow DOM</strong>: encapsulated DOM attached to a regular element (used by web components). Playwright handles it automatically — no extra code needed.</p>
+<pre><code class="language-html">&lt;my-button&gt;Submit&lt;/my-button&gt;
+&lt;script&gt;
+  class MyButton extends HTMLElement {
+    connectedCallback() {
+      this.attachShadow({ mode: &#39;open&#39; });
+      this.shadowRoot.innerHTML = `&lt;button&gt;${this.textContent}&lt;/button&gt;`;
+    }
+  }
+  customElements.define(&#39;my-button&#39;, MyButton);
+&lt;/script&gt;
+</code></pre>
+<pre><code class="language-ts">// Playwright sees through shadow DOM automatically:
+await page.getByRole(&#39;button&#39;, { name: &#39;Submit&#39; }).click();
+// This works even though &lt;button&gt; is inside the shadow root
+</code></pre>
+<p><strong>Important</strong>: this only works with <strong>open</strong> shadow DOM (<code>mode: &#39;open&#39;</code>). If the component uses <code>mode: &#39;closed&#39;</code>, Playwright can&#39;t reach inside — the element is invisible to locators and even <code>&gt;&gt;</code> won&#39;t help. In that case:</p>
+<ul>
+<li>Ask the developers to switch to <code>mode: &#39;open&#39;</code> (it&#39;s the recommended setting for testability)</li>
+<li>If that&#39;s not possible, use <code>page.evaluate()</code> to access the element via JS directly</li>
+</ul>
+<p>When Playwright&#39;s auto locators don&#39;t work on open shadow DOM, you can use the <code>&gt;&gt;</code> combinator — a Playwright-specific CSS syntax that pierces through open shadow DOM in one selector:</p>
+<pre><code class="language-ts">await page.locator(&#39;my-button &gt;&gt; button&#39;).click();
+</code></pre>
+<p>This is equivalent to chaining locators but written as a single CSS string. Again, <strong>only works on open shadow DOM</strong>.</p>
+</li>
+<li><p>Demo: saucedemo.com doesn&#39;t use iframes or shadow DOM, so review the code examples above to understand the APIs. If your team&#39;s app uses iframes, apply <code>frameLocator</code> the same way shown here.</p>
+</li>
+</ul>
+<hr>
+<h2>Lesson 8 — Actions: Clicking, Typing, and More</h2>
+<p><strong>Time</strong>: 35 min  </p>
+<p>Every action in Playwright auto-waits for the element to be visible, enabled, and stable before acting. You don&#39;t add manual waits.</p>
+<ul>
+<li><p><strong><code>click()</code></strong> — clicks an element:</p>
+<pre><code class="language-html">&lt;button&gt;Add to Cart&lt;/button&gt;
+</code></pre>
+<pre><code class="language-ts">await page.getByRole(&#39;button&#39;, { name: &#39;Add to Cart&#39; }).click();
+</code></pre>
+</li>
+<li><p><strong><code>click({ force: true })</code></strong> — bypass visibility/enabled checks (use sparingly):</p>
+<pre><code class="language-ts">await page.getByRole(&#39;button&#39;, { name: &#39;Submit&#39; }).click({ force: true });
+</code></pre>
+<p>Normally Playwright refuses to click hidden or disabled elements. <code>force: true</code> overrides that. Only use when you know what you&#39;re doing — e.g., a hidden file input or a button that becomes enabled via JS after some async load.</p>
+</li>
+<li><p><strong><code>fill()</code></strong> — clears an input field and types new text instantly (fastest, most reliable):</p>
+<pre><code class="language-html">&lt;input type=&quot;text&quot; placeholder=&quot;Username&quot; /&gt;
+</code></pre>
+<pre><code class="language-ts">await page.getByPlaceholder(&#39;Username&#39;).fill(&#39;standard_user&#39;);
+</code></pre>
+</li>
+<li><p><strong><code>pressSequentially()</code></strong> — presses each key one at a time, like a human typing, with optional delay:</p>
+<pre><code class="language-ts">await page.getByPlaceholder(&#39;Username&#39;).pressSequentially(&#39;standard_user&#39;, { delay: 100 });
+</code></pre>
+<p>Use it when:</p>
+<ul>
+<li>The app listens for individual key events (e.g., auto-complete, OTP inputs, search suggestions)</li>
+<li>You need visual feedback for demos, videos, or slow-motion recordings</li>
+<li>Otherwise prefer <code>fill()</code> — it&#39;s faster and more reliable</li>
+</ul>
+</li>
+<li><p><strong><code>selectOption()</code></strong> — picks from a <code>&lt;select&gt;</code> dropdown:</p>
+<pre><code class="language-html">&lt;select id=&quot;sort&quot;&gt;
+  &lt;option value=&quot;az&quot;&gt;Name (A to Z)&lt;/option&gt;
+  &lt;option value=&quot;za&quot;&gt;Name (Z to A)&lt;/option&gt;
+&lt;/select&gt;
+</code></pre>
+<pre><code class="language-ts">await page.getByLabel(&#39;Sort&#39;).selectOption(&#39;za&#39;);
+// or by label text:
+await page.getByLabel(&#39;Sort&#39;).selectOption(&#39;Name (Z to A)&#39;);
+</code></pre>
+</li>
+<li><p><strong><code>check()</code> / <code>uncheck()</code></strong> — toggle checkboxes and radio buttons:</p>
+<pre><code class="language-html">&lt;input type=&quot;checkbox&quot; id=&quot;terms&quot; /&gt; &lt;label for=&quot;terms&quot;&gt;I agree&lt;/label&gt;
+</code></pre>
+<pre><code class="language-ts">await page.getByLabel(&#39;I agree&#39;).check();
+await page.getByLabel(&#39;I agree&#39;).uncheck();
+</code></pre>
+</li>
+<li><p><strong><code>page.keyboard.press()</code></strong> — simulate keyboard keys:</p>
+<pre><code class="language-ts">await page.keyboard.press(&#39;Enter&#39;); // press Enter
+await page.keyboard.press(&#39;Tab&#39;); // move focus
+await page.keyboard.press(&#39;Control+a&#39;); // select all
+await page.keyboard.press(&#39;Escape&#39;); // close modals
+</code></pre>
+</li>
+<li><p><strong><code>page.mouse</code></strong> — direct mouse actions (rare — prefer <code>click()</code> on locators):</p>
+<pre><code class="language-ts">await page.mouse.click(100, 200); // click at pixel coordinates
+await page.mouse.dblclick(100, 200); // double-click
+await page.mouse.wheel(0, 500); // scroll down 500px
+</code></pre>
+</li>
+<li><p><strong>Demo</strong>: automate a login flow on saucedemo.com — <code>goto</code>, <code>fill</code> username, <code>fill</code> password, <code>click</code> login button. Then add a dropdown select for sorting products.</p>
+</li>
+</ul>
+<hr>
+<h2>Lesson 9 — Assertions &amp; Auto-Waiting</h2>
+<p><strong>Time</strong>: 45 min  </p>
+<ul>
+<li><p><strong>Auto-waiting</strong> — Playwright commands don&#39;t act immediately. They wait for the element to be visible, enabled, and stable before proceeding. You never write <code>sleep(1000)</code> or <code>waitForElement()</code>.</p>
+<pre><code class="language-ts">// No manual waits needed — Playwright waits until the element is ready:
+await page.getByRole(&#39;button&#39;, { name: &#39;Login&#39; }).click();
+// If the button appears after 2 seconds, click() waits those 2 seconds automatically.
+</code></pre>
+</li>
+<li><p><strong>Always use web-first assertions</strong> — assertions built into Playwright&#39;s <code>expect</code> that auto-retry and wait for the condition. Never use raw JavaScript checks for web testing.</p>
+<p>❌ <strong>Without web-first</strong> (raw JS — fragile, no retry, bad errors):</p>
+<pre><code class="language-ts">const text = await page.locator(&#39;.message&#39;).textContent();
+expect(text).toBe(&#39;Success&#39;); // fails if element hasn&#39;t rendered yet
+const visible = await page.locator(&#39;.spinner&#39;).isVisible();
+expect(visible).toBe(false); // fails if spinner is still showing
+</code></pre>
+<p>✅ <strong>With web-first</strong> (auto-retries, waits for condition, helpful error messages):</p>
+<pre><code class="language-ts">await expect(page.getByTestId(&#39;message&#39;)).toHaveText(&#39;Success&#39;);
+await expect(page.getByTestId(&#39;spinner&#39;)).toBeHidden();
+</code></pre>
+<p>Benefits of web-first assertions:</p>
+<ul>
+<li><strong>Auto-retry</strong> — they keep checking until the condition is met or timeout expires</li>
+<li><strong>Readable errors</strong> — <code>&quot;Expected element to be visible but was hidden&quot;</code> instead of <code>&quot;Expected true to be false&quot;</code></li>
+<li><strong>No manual <code>await</code> on locators</strong> — you pass the locator, not the resolved value</li>
+<li><strong>Consistent timeout</strong> — respects the global timeout in config, no magic numbers</li>
+</ul>
+</li>
+<li><p><strong>Auto-retrying assertions</strong> — <code>expect(locator)</code> doesn&#39;t check once. It retries until the assertion passes or the timeout expires.</p>
+<pre><code class="language-ts">// This retries until the text appears or 5 seconds pass:
+await expect(page.getByText(&#39;Thank you&#39;)).toBeVisible();
+
+// Equivalent to: keep checking every 500ms for up to 5 seconds
+</code></pre>
+</li>
+<li><p><strong>Common assertions</strong> with examples:</p>
+<pre><code class="language-ts">// Text content
+await expect(page.getByRole(&#39;heading&#39;)).toHaveText(&#39;Products&#39;);
+await expect(page.getByTestId(&#39;cart-badge&#39;)).toContainText(&#39;3&#39;);
+
+// Visibility
+await expect(page.getByText(&#39;Error: Password is required&#39;)).toBeVisible();
+await expect(page.getByRole(&#39;dialog&#39;)).toBeHidden();
+
+// Form values
+await expect(page.getByPlaceholder(&#39;Username&#39;)).toHaveValue(&#39;&#39;);
+await expect(page.getByLabel(&#39;Email&#39;)).toHaveAttribute(&#39;type&#39;, &#39;email&#39;);
+
+// Page-level
+await expect(page).toHaveURL(/.*inventory\.html/); // regex match
+await expect(page).toHaveTitle(&#39;Swag Labs&#39;);
+</code></pre>
+</li>
+<li><p><strong>Negative assertions</strong> — check something is NOT present:</p>
+<pre><code class="language-ts">await expect(page.getByText(&#39;Error&#39;)).not.toBeVisible();
+await expect(page.locator(&#39;.spinner&#39;)).not.toBeVisible();
+</code></pre>
+</li>
+<li><p><strong>Soft assertions</strong> — <code>expect.soft()</code> doesn&#39;t stop the test on failure. The test continues and reports all failures at the end:</p>
+<pre><code class="language-ts">await expect.soft(page.getByRole(&#39;heading&#39;)).toHaveText(&#39;Products&#39;);
+await expect.soft(page.getByTestId(&#39;cart-badge&#39;)).toContainText(&#39;3&#39;);
+// If both fail, both are reported — test doesn&#39;t stop at the first one
+</code></pre>
+</li>
+<li><p><strong>Custom timeout</strong> — override the default per assertion:</p>
+<pre><code class="language-ts">await expect(page.getByText(&#39;Processing...&#39;)).toBeVisible({ timeout: 10000 });
+</code></pre>
+</li>
+<li><p><strong>Capturing failures</strong> — configure Playwright to automatically capture screenshots, videos, and traces when a test fails. Add this to <code>playwright.config.ts</code>:</p>
+<pre><code class="language-ts">export default defineConfig({
+  use: {
+    screenshot: &#39;only-on-failure&#39;,   // PNG of the page
+    video: {
+      mode: &#39;retain-on-failure&#39;,      // video recording at 1920x1080
+      size: { width: 1920, height: 1080 },
+    },
+    trace: &#39;retain-on-failure&#39;,       // full debug trace on any failure
+  },
+});
+</code></pre>
+<ul>
+<li><code>screenshot: &#39;only-on-failure&#39;</code> — saves a PNG of what the page looked like at the moment of failure</li>
+<li><code>video</code> with <code>mode: &#39;retain-on-failure&#39;</code> — records the full test run as a video, kept only if the test fails</li>
+<li><code>trace: &#39;retain-on-failure&#39;</code> — captures network requests, console logs, DOM snapshots, and timings (view with <code>npx playwright show-trace</code>)</li>
+<li>No <code>retries</code> set locally — if a test fails, you see the failure immediately without waiting for a retry</li>
+</ul>
+</li>
+<li><p><strong>CI-aware configuration</strong> — when running in CI (GitHub Actions, Jenkins, etc.), you want stricter behavior and different settings than local runs. Use <code>process.env.CI</code> to toggle:</p>
+<pre><code class="language-ts">export default defineConfig({
+  forbidOnly: !!process.env.CI,       // prevent `test.only` from being committed
+  retries: process.env.CI ? 2 : 0,    // retry only in CI (flaky tests)
+  workers: process.env.CI ? 1 : undefined, // single worker in CI to reduce load
+  use: {
+    headless: process.env.CI ? true : false, // headed locally, headless in CI
+    screenshot: &#39;only-on-failure&#39;,
+    video: {
+      mode: &#39;retain-on-failure&#39;,
+      size: { width: 1920, height: 1080 },
+    },
+    trace: &#39;retain-on-failure&#39;,
+  },
+});
+</code></pre>
+<ul>
+<li><code>forbidOnly</code> — if someone accidentally commits a <code>test.only()</code>, the CI run fails immediately instead of running just that one test</li>
+<li><code>workers: 1</code> — CI environments have limited resources; one worker prevents resource contention</li>
+<li><code>headless: false</code> locally — you can watch the browser do its thing during development; CI forces headless because there&#39;s no display</li>
+</ul>
+</li>
+<li><p><strong>Demo</strong>: add assertions to the login flow on saucedemo.com — check error text is visible on failed login, check heading text after successful login, then use <code>expect.soft</code> to collect multiple checks without stopping early</p>
+</li>
+</ul>
+<hr>
+<h2>Lesson 10 — Test Structure: Hooks &amp; Organization</h2>
+<p><strong>Time</strong>: 25 min  </p>
+<p>Playwright provides hooks to run code before/after tests, and a convention for organizing test files.</p>
+<ul>
+<li><p><strong>File organization</strong> — one file per feature, one <code>describe</code> per page/section, one <code>test</code> per scenario:</p>
+<pre><code>tests/
+  non-bdd/
+    login.spec.ts       # describe(&#39;Login&#39;) — all login scenarios
+    inventory.spec.ts   # describe(&#39;Inventory&#39;) — all product listing scenarios
+</code></pre>
+</li>
+<li><p><strong><code>test.describe()</code></strong> — groups related tests together. The output shows the group name as a heading.</p>
+<pre><code class="language-ts">import { test, expect } from &#39;@playwright/test&#39;;
+
+test.describe(&#39;Login&#39;, () =&gt; {
+  test(&#39;successful login&#39;, async ({ page }) =&gt; {
+    await page.goto(&#39;https://www.saucedemo.com&#39;);
+    await page.locator(&#39;#user-name&#39;).fill(&#39;standard_user&#39;);
+    await page.locator(&#39;#password&#39;).fill(&#39;secret_sauce&#39;);
+    await page.locator(&#39;#login-button&#39;).click();
+  });
+});
+</code></pre>
+</li>
+<li><p><strong>Hooks</strong> — <code>beforeEach()</code>, <code>afterEach()</code>, <code>beforeAll()</code>, <code>afterAll()</code>. Useful for setup like clearing state or logging in, but keep tests explicit:</p>
+<pre><code class="language-ts">test.afterEach(async ({ page }) =&gt; {
+  await page.evaluate(() =&gt; localStorage.clear());
+});
+</code></pre>
+<p>In practice, tests often call <code>page.goto()</code> directly in each test. This keeps each test self-contained and easier to read — you don&#39;t have to look up what <code>beforeEach</code> does.</p>
+</li>
+<li><p><strong>Test data: variables over hardcoding</strong> — define data at the top so it&#39;s easy to change:</p>
+<pre><code class="language-ts">const STANDARD_USER = &#39;standard_user&#39;;
+const PASSWORD = &#39;secret_sauce&#39;;
+
+test(&#39;successful login&#39;, async ({ page }) =&gt; {
+  await page.goto(&#39;https://www.saucedemo.com&#39;);
+  await page.locator(&#39;#user-name&#39;).fill(STANDARD_USER);
+  await page.locator(&#39;#password&#39;).fill(PASSWORD);
+  await page.locator(&#39;#login-button&#39;).click();
+});
+</code></pre>
+</li>
+<li><p><strong>Create a project for your tests</strong> — recall in Lesson 4 you removed Firefox and WebKit and kept only Chromium. Now we&#39;ll rename the project and point it to your test folder. Open <code>playwright.config.ts</code> and update the existing <code>projects</code> block:</p>
+<pre><code class="language-ts">// Before:
+projects: [
+  {
+    name: &#39;chromium&#39;,
+    use: { ...devices[&#39;Desktop Chrome&#39;] },
+  },
+],
+
+// After:
+projects: [
+  {
+    name: &#39;non-bdd-tests&#39;,
+    testDir: &#39;tests/non-bdd&#39;,
+    use: {
+      browserName: &#39;chromium&#39;,
+      viewport: { width: 1920, height: 1080 },
+    },
+  },
+],
+</code></pre>
+<p>By defining projects with explicit names and paths, you control exactly which tests run. Your single test now runs once under the <code>non-bdd-tests</code> project.</p>
+<p>Run only these tests: <code>npx playwright test --project non-bdd-tests</code></p>
+</li>
+<li><p><strong>Demo</strong>: create <code>tests/non-bdd/login.spec.ts</code> with 3 tests in a <code>describe(&#39;Login&#39;)</code> block — one successful login, one locked-out user, one failed login with empty credentials. Use variables for credentials, CSS selectors for locators.</p>
+</li>
+</ul>
+<hr>
+<h2>Lesson 11 — Page Object Model</h2>
+<p><strong>Time</strong>: 60 min  </p>
+<p>This is where test automation gets professional. The Page Object Model (POM) is the most widely used design pattern in UI testing.</p>
+<ul>
+<li><p><strong>The problem</strong> — without POM, tests mix locators, actions, and assertions together. Every test repeats the same selectors. When the UI changes, you hunt through every file to update selectors.</p>
+<p>❌ Messy test without POM:</p>
+<pre><code class="language-ts">test(&#39;login then check inventory&#39;, async ({ page }) =&gt; {
+  await page.goto(&#39;https://www.saucedemo.com&#39;);
+  await page.locator(&#39;#user-name&#39;).fill(&#39;standard_user&#39;);
+  await page.locator(&#39;#password&#39;).fill(&#39;secret_sauce&#39;);
+  await page.locator(&#39;#login-button&#39;).click();
+  await expect(page.locator(&#39;.title&#39;)).toHaveText(&#39;Products&#39;);
+});
+</code></pre>
+<p>Now imagine 50 tests like this. If the login button&#39;s <code>id</code> changes, you fix it 50 times.</p>
+</li>
+<li><p><strong>The solution</strong> — a Page Object class encapsulates everything about one page: its locators and the actions you can perform on it.</p>
+<pre><code class="language-ts">// src/pages/BasePage.ts
+import { Page } from &#39;@playwright/test&#39;;
+
+export class BasePage {
+  protected readonly page: Page;
+
+  constructor(page: Page) {
+    this.page = page;
+  }
+
+  async goto(url: string) {
+    await this.page.goto(url);
+  }
+}
+</code></pre>
+<pre><code class="language-ts">// src/pages/LoginPage.ts
+import { Page, Locator } from &#39;@playwright/test&#39;;
+import { BasePage } from &#39;./BasePage&#39;;
+
+export class LoginPage extends BasePage {
+
+  constructor(page: Page) {
+    super(page);
+  }
+
+  private get usernameInput(): Locator {
+    return this.page.locator(&#39;#user-name&#39;);
+  }
+
+  private get passwordInput(): Locator {
+    return this.page.locator(&#39;#password&#39;);
+  }
+
+  private get loginButton(): Locator {
+    return this.page.locator(&#39;#login-button&#39;);
+  }
+
+  private get errorMessage(): Locator {
+    return this.page.locator(&#39;[data-test=&quot;error&quot;]&#39;);
+  }
+
+  async login(username: string, password: string) {
+    await this.usernameInput.fill(username);
+    await this.passwordInput.fill(password);
+    await this.loginButton.click();
+  }
+
+  async getErrorMessage(): Promise&lt;string&gt; {
+    return (await this.errorMessage.textContent()) ?? &#39;&#39;;
+  }
+}
+</code></pre>
+</li>
+<li><p><strong>Now the test is clean</strong> — one line to do what used to be five:</p>
+<pre><code class="language-ts">const loginPage = new LoginPage(page);
+await loginPage.goto(&#39;https://www.saucedemo.com&#39;);
+await loginPage.login(&#39;standard_user&#39;, &#39;secret_sauce&#39;);
+const error = await loginPage.getErrorMessage();
+</code></pre>
+</li>
+<li><p><strong>Access modifiers on getter methods</strong> — locator getters are <code>private</code> because tests shouldn&#39;t reach into the page object and manipulate elements directly. Instead, tests use the page&#39;s public methods (<code>login()</code>, <code>getErrorMessage()</code>). This enforces encapsulation: the page is the single source of truth for how to interact with the UI. If a selector changes, you update one file — no test needs to know.</p>
+<ul>
+<li><p><code>private</code> — locator used only within the page (most locators). Tests interact via public methods.</p>
+</li>
+<li><p><code>public</code> — locator you intentionally expose for tests to use when no wrapper method exists.</p>
+</li>
+<li><p><code>protected</code> — locator shared among related pages via inheritance (rare in POM).</p>
+<table>
+<thead>
+<tr>
+<th>Modifier</th>
+<th align="center">Accessible in class</th>
+<th align="center">Accessible in subclass</th>
+<th align="center">Accessible from test</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>private</code></td>
+<td align="center">✅</td>
+<td align="center">❌</td>
+<td align="center">❌</td>
+</tr>
+<tr>
+<td><code>protected</code></td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">❌</td>
+</tr>
+<tr>
+<td><code>public</code></td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+<td align="center">✅</td>
+</tr>
+</tbody></table>
+</li>
+</ul>
+</li>
+<li><p><strong>The InventoryPage</strong> — after login, you land on the inventory page. Create a page object for it too:</p>
+<pre><code class="language-ts">// src/pages/InventoryPage.ts
+import { Page, Locator, expect } from &#39;@playwright/test&#39;;
+import { BasePage } from &#39;./BasePage&#39;;
+
+export class InventoryPage extends BasePage {
+
+  constructor(page: Page) {
+    super(page);
+  }
+
+  private get title(): Locator {
+    return this.page.locator(&#39;.title&#39;);
+  }
+
+  async expectOnPage() {
+    await expect(this.title).toHaveText(&#39;Products&#39;);
+  }
+}
+</code></pre>
+<p><code>expectOnPage()</code> is a <strong>page-level guard</strong> — it verifies you&#39;re on the right page by checking a unique heading. Assertions inside page objects are acceptable for this purpose (navigational verification).</p>
+</li>
+<li><p><strong>Putting it together</strong> — the messy example becomes:</p>
+<pre><code class="language-ts">const loginPage = new LoginPage(page);
+await loginPage.goto(&#39;https://www.saucedemo.com&#39;);
+await loginPage.login(&#39;standard_user&#39;, &#39;secret_sauce&#39;);
+
+const inventoryPage = new InventoryPage(page);
+await inventoryPage.expectOnPage();
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>Lesson 12 — Custom Fixtures</h2>
+<p><strong>Time</strong>: 25 min  </p>
+<ul>
+<li><p><strong>What is a fixture?</strong> — a reusable piece of test setup. Playwright gives you built-in ones (<code>page</code>, <code>browser</code>, <code>context</code>). Custom fixtures let you add your own.</p>
+</li>
+<li><p><strong>Why fixtures over manual setup in tests?</strong></p>
+<ul>
+<li>Lazy — a fixture is only created when a test actually requests it. If 3 out of 10 tests need <code>loggedInPage</code>, only those 3 pay the cost.</li>
+<li>Composable — fixtures can depend on other fixtures (e.g., <code>loginPage</code> depends on <code>page</code>)</li>
+<li>Auto-cleanup — whatever you set up in a fixture, you tear down with <code>use()</code> and code after it</li>
+<li>Type-safe — fixtures are typed, so your IDE knows what&#39;s available</li>
+</ul>
+</li>
+<li><p><strong>Page Object fixtures</strong> — create a fixture for each page class so tests just ask for the page they need:</p>
+<pre><code class="language-ts">// src/fixtures/fixtures.ts
+import { test as base } from &#39;playwright-bdd&#39;;
+import { LoginPage } from &#39;../pages/LoginPage&#39;;
+import { InventoryPage } from &#39;../pages/InventoryPage&#39;;
+
+type MyFixtures = {
+  loginPage: LoginPage;
+  inventoryPage: InventoryPage;
+};
+
+export const test = base.extend&lt;MyFixtures&gt;({
+  loginPage: async ({ page }, use) =&gt; {
+    // Do some pre-condition/setup steps here...
+    await use(new LoginPage(page));
+    // Do some data-cleanup/teardown steps here...
+  },
+
+  inventoryPage: async ({ page }, use) =&gt; {
+    // Do some pre-condition/setup steps here...
+    await use(new InventoryPage(page));
+    // Do some data-cleanup/teardown steps here...
+  },
+});
+</code></pre>
+<p>BDD step definitions import this <code>test</code> so all fixtures are available in Gherkin steps:</p>
+<pre><code class="language-ts">// src/steps/loginSteps.ts
+import { test } from &#39;../fixtures/fixtures&#39;;
+import { expect } from &#39;@playwright/test&#39;;
+</code></pre>
+<blockquote>
+<p><strong>⚠️ Critical</strong>: when using custom fixtures, import <code>test</code> from your fixture file (<code>../fixtures/fixtures</code>), <strong>not</strong> from <code>@playwright/test</code>. The <code>test</code> from <code>@playwright/test</code> doesn&#39;t know about your <code>loginPage</code> or <code>inventoryPage</code> fixtures — TypeScript will error, and if you ignore the error, the fixtures won&#39;t be injected at runtime. The only exception is non-BDD tests that don&#39;t use custom fixtures at all (they create page objects manually with <code>new LoginPage(page)</code>).</p>
+</blockquote>
+</li>
+<li><p><strong>Key insight — lazy by nature</strong>: fixtures are only instantiated when a test lists them as a parameter. A test that only needs <code>loginPage</code> won&#39;t create <code>inventoryPage</code>. This keeps tests fast — you don&#39;t pay for what you don&#39;t use.</p>
+<pre><code class="language-ts">// inventoryPage fixture is never built here:
+test(&#39;login error&#39;, async ({ loginPage }) =&gt; { ... });
+
+// Both are built here:
+test(&#39;full flow&#39;, async ({ loginPage, inventoryPage }) =&gt; { ... });
+</code></pre>
+</li>
+<li><p><strong>How it differs from <code>beforeEach</code></strong>: fixtures are type-safe (IDE knows what&#39;s available), composable (can depend on each other), lazy (only created when requested), and have a clean setup/teardown pattern. <code>beforeEach</code> is simpler for one-off setup but doesn&#39;t scale as well across many test files.</p>
+</li>
+</ul>
+<hr>
+<h2>Lesson 13 — Environment Variables with dotenv</h2>
+<p><strong>Time</strong>: 20 min<br><strong>Install</strong>: <code>npm i -D dotenv</code></p>
+<ul>
+<li><p><strong>Why environment variables?</strong> — credentials, URLs, and config values change between environments (local, dev, staging, CI). Hardcoding them means editing code for every environment. Env vars keep config out of code.</p>
+</li>
+<li><p><strong>What is dotenv?</strong> — a library that reads a <code>.env</code> file and loads each line into <code>process.env</code>. Now your code reads from <code>process.env.BASE_URL</code> instead of a hardcoded string.</p>
+</li>
+<li><p><strong>Step-by-step</strong>:</p>
+<ol>
+<li><p>Create <code>.env</code> in the project root:</p>
+<pre><code class="language-env">BASE_URL=&quot;https://www.saucedemo.com&quot;
+STANDARD_USER=&quot;standard_user&quot;
+LOCKED_OUT_USER=&quot;locked_out_user&quot;
+PASSWORD=&quot;secret_sauce&quot;
+</code></pre>
+<p>The quotes ensure the entire value is captured, including any special characters. <code>.env</code> contains real values. Add it to <code>.gitignore</code> — never commit secrets.</p>
+</li>
+<li><p>Create <code>.env.example</code> as a template (keys only, no values) and commit it:</p>
+<pre><code class="language-env">BASE_URL=&quot;&quot;
+STANDARD_USER=&quot;&quot;
+LOCKED_OUT_USER=&quot;&quot;
+PASSWORD=&quot;&quot;
+</code></pre>
+<p>This serves as documentation for which environment variables are needed. New developers copy it to <code>.env</code>, fill in the values, and the project runs. Since <code>.env.example</code> is committed to GitHub, never put real credentials in it — even if they&#39;re publicly known, it&#39;s a bad habit that leads to secrets leaking in real projects.</p>
+</li>
+<li><p>Load dotenv at the top of <code>playwright.config.ts</code>:</p>
+<pre><code class="language-ts">import dotenv from &#39;dotenv&#39;;
+dotenv.config({ path: &#39;.env&#39; });
+</code></pre>
+<p>The <code>{ path: &#39;.env&#39; }</code> is explicit so there&#39;s no ambiguity about which file to load.</p>
+</li>
+</ol>
+</li>
+<li><p><strong>Using env vars in tests</strong> — access them via <code>process.env</code>:</p>
+<pre><code class="language-ts">// Without env vars:
+await loginPage.login(&#39;standard_user&#39;, &#39;secret_sauce&#39;);
+
+// With env vars:
+await loginPage.login(process.env.STANDARD_USER ?? &#39;standard_user&#39;, process.env.PASSWORD ?? &#39;secret_sauce&#39;);
+</code></pre>
+</li>
+<li><p><strong>Why <code>??</code> fallbacks?</strong> — the <code>??</code> operator provides a default if the env var is undefined. This means:</p>
+<ul>
+<li>Tests run out of the box without a <code>.env</code> file (useful for quick demos or CI scaffolding)</li>
+<li>CI/CD can override by setting real environment variables natively (they take precedence over <code>.env</code>)</li>
+<li>You don&#39;t get cryptic <code>undefined</code> errors when someone forgets to create <code>.env</code></li>
+</ul>
+</li>
+<li><p><strong>Using env vars in config</strong> — set <code>baseURL</code> from the env so tests use relative URLs. It goes in the <code>non-bdd-tests</code> project&#39;s <code>use</code> block (the BDD project gets URLs from feature file examples):</p>
+<pre><code class="language-ts">// playwright.config.ts
+use: {
+  baseURL: process.env.BASE_URL,
+},
+</code></pre>
+<p>The <code>.env</code> file provides the value. If <code>.env</code> is missing, <code>baseURL</code> will be <code>undefined</code> and Playwright will throw a clear error — this is intentional so you don&#39;t accidentally run against the wrong environment.</p>
+</li>
+<li><p><strong>Demo</strong>: create <code>.env</code> with the saucedemo credentials, load it in config, update the login test to use <code>process.env.STANDARD_USER</code> and <code>process.env.PASSWORD</code> with <code>??</code> fallbacks. Then run with and without <code>.env</code> to confirm it works both ways.</p>
+</li>
+</ul>
+<hr>
+<h2>Lesson 14 — BDD with playwright-bdd</h2>
+<p><strong>Time</strong>: 65 min<br><strong>Install</strong>: <code>npm i -D playwright-bdd</code></p>
+<ul>
+<li><p><strong>What is BDD?</strong> — Behavior-Driven Development. You write tests in plain English sentences that describe what the app should do, not how the code works. Non-technical stakeholders (PMs, QA, business analysts) can read and even write these scenarios.</p>
+</li>
+<li><p><strong>What is Gherkin?</strong> — the plain-English syntax BDD uses. Three keywords:</p>
+<pre><code>Given &lt;some initial state&gt;
+When  &lt;some action&gt;
+Then  &lt;some expected outcome&gt;
+</code></pre>
+</li>
+<li><p><strong>Why playwright-bdd instead of Cucumber?</strong> — the traditional Cucumber library creates its own test runner, separate from Playwright. This means you lose Playwright&#39;s built-in features: auto-waiting, fixtures, tracing, video capture, HTML reporter, and project config. playwright-bdd is a lightweight alternative that compiles Gherkin feature files <strong>into Playwright test specs</strong>, so everything runs directly on the Playwright runner — no features lost.</p>
+<p>In short: you get the readability of BDD without sacrificing any of Playwright&#39;s power.</p>
+</li>
+<li><p><strong>Install the Cucumber VS Code extension</strong> — the official one by &quot;OpenCucumber&quot; in the VS Code marketplace. This gives you Gherkin syntax highlighting, auto-complete for step definitions, and click-to-navigate between <code>.feature</code> files and step code.</p>
+<p>Then configure <code>.vscode/settings.json</code> so the extension knows where to find your features and steps:</p>
+<pre><code class="language-json">{
+  &quot;cucumber.features&quot;: [&quot;src/features/*.feature&quot;],
+  &quot;cucumber.glue&quot;: [&quot;src/steps/**/*.ts&quot;],
+  &quot;editor.formatOnSave&quot;: true,
+  &quot;editor.defaultFormatter&quot;: &quot;esbenp.prettier-vscode&quot;
+}
+</code></pre>
+</li>
+<li><p><strong>Write a feature file</strong> — place it in <code>src/features/</code>:</p>
+<pre><code class="language-gherkin"># src/features/LoginTest.feature
+@login @bdd-tests
+Feature: User Login
+
+  @smoke @core
+  Scenario Outline: &lt;ID&gt; Successful Login - Normal User
+    Given user launch url &quot;&lt;URL&gt;&quot;
+    When user login using username &quot;&lt;USERNAME&gt;&quot; and password &quot;&lt;PASSWORD&gt;&quot;
+    Then user should land on Home page
+
+    Examples:
+      | ID | URL                        | USERNAME      | PASSWORD     |
+      |  1 | https://www.saucedemo.com/ | standard_user | secret_sauce |
+</code></pre>
+<ul>
+<li><code>@login @bdd-tests</code> — feature-level tags. <code>@bdd-tests</code> is used by the BDD project config to select these tests.</li>
+<li><code>Scenario Outline</code> — a parameterized scenario. The placeholders in angle brackets (<code>&lt;URL&gt;</code>, <code>&lt;USERNAME&gt;</code>, etc.) are filled from the <code>Examples:</code> table.</li>
+<li>Each row in <code>Examples:</code> produces one test case. Add more rows to test multiple combinations without rewriting the steps.</li>
+<li><strong>Deliberate failure</strong> — for demo purposes, include scenarios that fail, e.g., checking an error message that doesn&#39;t match:</li>
+</ul>
+<pre><code class="language-gherkin">@sanity @extended
+Scenario Outline: &lt;ID&gt; Unsuccessful Login - Empty Credentials
+  Given user launch url &quot;&lt;URL&gt;&quot;
+  When user login using username &quot;&lt;USERNAME&gt;&quot; and password &quot;&lt;PASSWORD&gt;&quot;
+  Then user should see an error message &quot;&lt;ERROR_MESSAGE&gt;&quot;
+  # id(1) is deliberate failure to demonstrate screenshot/video capture on failure
+
+  Examples:
+    | ID | URL                        | USERNAME | PASSWORD     | ERROR_MESSAGE              |
+    |  1 | https://www.saucedemo.com/ | abc123   |              | Username is required       |
+    |  2 | https://www.saucedemo.com/ |          | secret_sauce | Username is required       |
+</code></pre>
+<p>This also shows how <code>Scenario Outline</code> supports different column counts per table — the third scenario adds <code>ERROR_MESSAGE</code> and <code>Then user should see an error message</code> to validate it.</p>
+</li>
+<li><p><strong>Configure playwright-bdd</strong> — before you can generate step files, add <code>defineBddConfig</code> to <code>playwright.config.ts</code>. This tells playwright-bdd where your <code>.feature</code> files are and where to output the generated specs:</p>
+<pre><code class="language-ts">import { defineBddConfig } from &#39;playwright-bdd&#39;;
+import { defineConfig } from &#39;@playwright/test&#39;;
+
+const bddTestDir = defineBddConfig({
+  paths: [&#39;src/features/**/*.feature&#39;],
+  require: [&#39;src/steps/**/*.ts&#39;, &#39;src/fixtures/**/*.ts&#39;],
+});
+</code></pre>
+<p>Then add a <code>bdd-tests</code> project alongside your existing <code>non-bdd-tests</code> project:</p>
+<pre><code class="language-ts">export default defineConfig({
+  projects: [
+    {
+      name: &#39;non-bdd-tests&#39;,
+      testDir: &#39;tests/non-bdd&#39;,
+      use: {
+        browserName: &#39;chromium&#39;,
+        viewport: { width: 1920, height: 1080 },
+      },
+    },
+    {
+      name: &#39;bdd-tests&#39;,
+      testDir: bddTestDir,
+      use: {
+        browserName: &#39;chromium&#39;,
+        viewport: { width: 1920, height: 1080 },
+      },
+    },
+  ],
+});
+</code></pre>
+<p><code>defineBddConfig</code> returns a path to the auto-generated <code>.features-gen/</code> folder — the <code>bdd-tests</code> project uses it as its <code>testDir</code>, so Playwright picks up the compiled spec files.</p>
+</li>
+<li><p><strong>Generate step stubs</strong> — now that the config is set up, run:</p>
+<pre><code class="language-bash">npx bddgen
+</code></pre>
+<p>playwright-bdd reads your <code>.feature</code> files and generates <code>src/steps/loginSteps.ts</code> with empty function bodies for each step.</p>
+</li>
+<li><p><strong>Implement step definitions</strong> — fill in the generated stubs, calling your existing Page Object Model. Playwright-bdd step definitions use <code>{string}</code> for quoted parameters from the Gherkin:</p>
+<pre><code class="language-ts">// src/steps/loginSteps.ts
+import { createBdd } from &#39;playwright-bdd&#39;;
+import { expect } from &#39;@playwright/test&#39;;
+import { DataTable } from &#39;playwright-bdd&#39;;
+import { test } from &#39;../fixtures/fixtures&#39;;
+
+const { Given, When, Then } = createBdd(test);
+
+Given(&#39;user launch url {string}&#39;, async ({ loginPage }, url: string) =&gt; {
+  await loginPage.goto(url);
+});
+
+When(
+  &#39;user login using username {string} and password {string}&#39;,
+  async ({ loginPage }, username: string, password: string) =&gt; {
+    await loginPage.login(username, password);
+  },
+);
+
+Then(&#39;user should land on Home page&#39;, async ({ inventoryPage }) =&gt; {
+  await inventoryPage.expectOnPage();
+});
+
+Then(&#39;user should see an error message {string}&#39;, async ({ loginPage }, expectedMessage: string) =&gt; {
+  const actualMessage = await loginPage.getErrorMessage();
+  expect(actualMessage).toContain(expectedMessage);
+});
+</code></pre>
+<ul>
+<li><code>{string}</code> in the step name matches a quoted value <code>&quot;...&quot;</code> from the feature file and passes it as a parameter</li>
+<li>Fixtures from <code>../fixtures/fixtures</code> (e.g., <code>loginPage</code>, <code>inventoryPage</code>) are destructured in the first argument — these are the same Page Objects from Lesson 11</li>
+<li><strong>DataTable</strong> — for tabular data in Gherkin (like the accepted usernames list), use Cucumber&#39;s <code>DataTable</code> type:</li>
+</ul>
+<pre><code class="language-gherkin">Then user should see all the accepted usernames
+  | USERNAMES               |
+  | standard_user           |
+  | locked_out_user         |
+  | problem_user            |
+  | performance_glitch_user |
+</code></pre>
+<pre><code class="language-ts">Then(&#39;user should see all the accepted usernames&#39;, async ({ loginPage }, dataTable: DataTable) =&gt; {
+  const expectedUsernames = dataTable.hashes().map((row) =&gt; row.USERNAMES);
+  const actualUsernames = await loginPage.getAcceptedUsernames();
+  for (const username of expectedUsernames) {
+    expect(actualUsernames).toContain(username);
+  }
+});
+</code></pre>
+<p>The step definitions use the same page objects your non-BDD tests use — zero duplication.</p>
+</li>
+<li><p><strong>Run BDD tests</strong> — now that the <code>bdd-tests</code> project is configured, run with either the project name or tag:</p>
+<pre><code class="language-bash">npx playwright test --project bdd-tests
+npx playwright test --grep &quot;@bdd-tests&quot;
+</code></pre>
+</li>
+<li><p><strong>Why use BDD?</strong></p>
+<ul>
+<li>Non-technical people can write or review test scenarios</li>
+<li>Feature files become living documentation — always in sync with what&#39;s tested</li>
+<li>Encourages teams to agree on behavior before writing code</li>
+</ul>
+</li>
+<li><p><strong>Why not always?</strong> — BDD adds boilerplate (feature files + step definitions). For small teams or simple apps, plain Playwright tests with POM are faster to write and maintain. BDD shines when multiple roles need to collaborate on tests.</p>
+</li>
+<li><p><strong>Demo</strong>: write a <code>.feature</code> file with a <code>Scenario Outline</code> (successful login + locked out user), run <code>npx bddgen</code>, implement the step definitions using <code>LoginPage</code> and <code>InventoryPage</code>, and run both scenarios with <code>--project bdd-tests</code>.</p>
+</li>
+</ul>
+<hr>
+<h2>Lesson 15 — Reporting with Allure</h2>
+<p><strong>Time</strong>: 25 min<br><strong>Install</strong>: <code>npm i -D allure-playwright allure-commandline</code></p>
+<ul>
+<li><p>So far you&#39;ve been using Playwright&#39;s default <strong>list reporter</strong> (terminal output) and <strong>HTML reporter</strong> (browsable report). They&#39;re built into Playwright — no extra install needed. Allure is a third option that gives you richer, interactive reports with history, graphs, and failure analysis.</p>
+</li>
+<li><p>What is Allure? (an open-source reporting framework that produces detailed HTML reports with timelines, categories, graphs, and test history)</p>
+</li>
+<li><p>Add the Allure reporter alongside your existing reporters in <code>playwright.config.ts</code>:</p>
+<pre><code class="language-ts">reporter: [[&#39;list&#39;], [&#39;html&#39;], [&#39;allure-playwright&#39;, { resultsDir: &#39;allure-results&#39; }]];
+</code></pre>
+<p>The <code>resultsDir</code> is where Allure stores raw data. This folder is consumed by the Allure CLI to generate the interactive report.</p>
+</li>
+<li><p>Add an npm script to serve the report:</p>
+<pre><code class="language-json">&quot;allure:serve&quot;: &quot;npx allure serve allure-results&quot;
+</code></pre>
+</li>
+<li><p>Run tests, then <code>npm run allure:serve</code> — this opens a browser with the Allure dashboard</p>
+</li>
+<li><p>What you see: timeline view, categories (passed/failed/broken), graphs, and per-test details including screenshots, videos, and traces captured on failure</p>
+</li>
+<li><p><strong>See a live demo</strong> — check out <a href="https://allure-framework.github.io/allure3-demo/">Allure 3 demo reports</a> to see what the final report looks like before you run your own tests</p>
+</li>
+</ul>
+<hr>
+<h2>Lesson 16 — Cleaning Up the Config</h2>
+<p><strong>Time</strong>: 15 min  </p>
+<p>In Lesson 14 you added the <code>bdd-tests</code> project alongside <code>non-bdd-tests</code>. Both projects share the same browser and viewport settings, but right now they&#39;re duplicated. Let&#39;s clean that up.</p>
+<ul>
+<li><p><strong>Extract shared browser config</strong> — pull the common <code>use</code> settings into a <code>browserConfig</code> const so both projects reference the same object:</p>
+<pre><code class="language-ts">import { defineBddConfig } from &#39;playwright-bdd&#39;;
+import { defineConfig, devices } from &#39;@playwright/test&#39;;
+
+const bddTestDir = defineBddConfig({
+  paths: [&#39;src/features/**/*.feature&#39;],
+  require: [&#39;src/steps/**/*.ts&#39;, &#39;src/fixtures/**/*.ts&#39;],
+});
+
+const browserConfig = {
+  ...devices[&#39;Desktop Chrome&#39;],
+  viewport: { width: 1920, height: 1080 },
+} as const;
+
+export default defineConfig({
+  projects: [
+    {
+      name: &#39;non-bdd-tests&#39;,
+      testDir: &#39;tests/non-bdd&#39;,
+      use: {
+        ...browserConfig,
+        baseURL: process.env.BASE_URL,
+      },
+    },
+    {
+      name: &#39;bdd-tests&#39;,
+      testDir: bddTestDir,
+      use: browserConfig,
+    },
+  ],
+});
+</code></pre>
+<ul>
+<li><code>browserConfig</code> is shared between both projects via the spread operator (<code>...browserConfig</code>)</li>
+<li>The <code>non-bdd-tests</code> project adds <code>baseURL</code> on top (it needs relative URLs for <code>page.goto(&#39;/&#39;)</code>)</li>
+<li>The <code>bdd-tests</code> project gets its URLs from the feature file&#39;s <code>Examples:</code> table, so it doesn&#39;t need <code>baseURL</code></li>
+<li><code>as const</code> locks the object so TypeScript infers literal types (helps with autocomplete)</li>
+</ul>
+</li>
+<li><p><strong>Run projects independently</strong>:</p>
+<pre><code class="language-bash">npx playwright test                    # runs all projects
+npx playwright test --project non-bdd-tests  # non-BDD only
+npx playwright test --project bdd-tests      # BDD only
+</code></pre>
+</li>
+<li><p><strong>Auto-regenerate BDD specs</strong> — every time you edit a <code>.feature</code> file, you need to re-run <code>npx bddgen</code>. Instead of a <code>pretest</code> script (which would run before <strong>every</strong> test, even non-BDD), add <code>bddgen</code> only to the scripts that need it:</p>
+<pre><code class="language-json">&quot;test&quot;: &quot;npx bddgen &amp;&amp; npx playwright test&quot;,
+&quot;test:bdd&quot;: &quot;npx bddgen &amp;&amp; npx playwright test --project=bdd-tests&quot;,
+&quot;test:non-bdd&quot;: &quot;npx playwright test --project=non-bdd-tests&quot;,
+</code></pre>
+<ul>
+<li><code>npm test</code> / <code>npm run test:bdd</code> — runs <code>npx bddgen</code> first (feature files → Playwright specs), then the tests</li>
+<li><code>npm run test:non-bdd</code> — skips <code>bddgen</code> entirely (no feature files to compile), runs directly</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>Lesson 17 — Full Framework Structure &amp; Best Practices</h2>
+<p><strong>Time</strong>: 30 min  </p>
+<ul>
+<li><p>Review the final project structure:</p>
+<pre><code>├── src/
+│   ├── features/     # Gherkin .feature files (BDD scenarios)
+│   ├── steps/        # Step definitions mapped to feature files
+│   ├── pages/        # Page Object Model classes
+│   └── fixtures/     # Custom fixtures with typed test objects
+├── tests/
+│   └── non-bdd/      # Non-BDD test specs using POM directly
+├── .vscode/
+│   └── settings.json # VS Code config — Cucumber extension, Prettier
+├── .features-gen/    # Auto-generated BDD specs (do not edit)
+├── playwright.config.ts  # Central config — projects, reporters, baseURL, timeouts
+├── tsconfig.json     # TypeScript compiler options
+├── .prettierrc       # Prettier formatting rules
+├── .env              # Local env vars (gitignored)
+├── .env.example      # Template env vars (committed)
+├── .gitignore        # Files/folders Git should ignore
+└── package.json      # Scripts, dependencies
+</code></pre>
+</li>
+<li><p><strong>Package scripts</strong> — put common commands in <code>package.json</code> so the team runs the same things the same way:</p>
+<pre><code class="language-json">{
+  &quot;scripts&quot;: {
+    &quot;setup&quot;: &quot;npm install &amp;&amp; npx playwright install&quot;,
+    &quot;setup:info&quot;: &quot;echo &#39;Installs dependencies and downloads Playwright browsers&#39;&quot;,
+    &quot;test&quot;: &quot;npx bddgen &amp;&amp; npx playwright test&quot;,
+    &quot;test:info&quot;: &quot;echo &#39;Runs all suites (BDD + non-BDD)&#39;&quot;,
+    &quot;test:bdd&quot;: &quot;npx bddgen &amp;&amp; npx playwright test --project bdd-tests&quot;,
+    &quot;test:bdd:info&quot;: &quot;echo &#39;Runs BDD tests only&#39;&quot;,
+    &quot;test:non-bdd&quot;: &quot;npx playwright test --project non-bdd-tests&quot;,
+    &quot;test:non-bdd:info&quot;: &quot;echo &#39;Runs non-BDD tests only&#39;&quot;,
+    &quot;report&quot;: &quot;npx playwright show-report&quot;,
+    &quot;report:info&quot;: &quot;echo &#39;Opens Playwright HTML report&#39;&quot;,
+    &quot;allure:serve&quot;: &quot;npx allure serve allure-results&quot;,
+    &quot;allure:serve:info&quot;: &quot;echo &#39;Opens Allure report in browser&#39;&quot;
+  }
+}
+</code></pre>
+<ul>
+<li><code>npm run setup</code> — installs dependencies and downloads browsers (run once when cloning)</li>
+<li><code>npm test</code> — runs everything (BDD + non-BDD)</li>
+<li><code>npm run test:bdd</code> / <code>test:non-bdd</code> — runs one suite at a time during development</li>
+<li>Append <code>:info</code> to any script name to see what it does without running it</li>
+</ul>
+</li>
+<li><p><strong>CI vs Local — how env vars work</strong>:</p>
+<p>The <code>.env</code> file is only for local development. In CI, you set environment variables natively in the CI pipeline UI or config (e.g., GitHub Actions secrets). Both feed into <code>process.env</code>:</p>
+<pre><code class="language-ts">baseURL: process.env.BASE_URL,
+</code></pre>
+<ul>
+<li><strong>Locally</strong>: create <code>.env</code> with <code>BASE_URL=&quot;https://www.saucedemo.com&quot;</code> — Playwright reads it via <code>dotenv</code>.</li>
+<li><strong>In CI</strong>: set <code>BASE_URL</code>, <code>STANDARD_USER</code>, <code>PASSWORD</code> as native environment variables in the CI platform — no <code>.env</code> file needed.</li>
+<li><strong>Result</strong>: the same config file works in both environments. CI credentials stay secure in the pipeline&#39;s secret store, never written to a file.</li>
+</ul>
+</li>
+<li><p><strong>Prettier — consistent code formatting</strong> — add a <code>.prettierrc</code> file to keep everyone&#39;s code formatted the same way:</p>
+<pre><code class="language-json">{
+  &quot;printWidth&quot;: 120,
+  &quot;singleQuote&quot;: true,
+  &quot;trailingComma&quot;: &quot;all&quot;,
+  &quot;tabWidth&quot;: 2,
+  &quot;semi&quot;: true,
+  &quot;arrowParens&quot;: &quot;always&quot;,
+  &quot;endOfLine&quot;: &quot;lf&quot;
+}
+</code></pre>
+<p>Install the Prettier VS Code extension (<code>esbenp.prettier-vscode</code>) and configure VS Code to format on save via the final <code>.vscode/settings.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;cucumber.features&quot;: [&quot;src/features/**/*.feature&quot;],
+  &quot;cucumber.glue&quot;: [&quot;src/steps/**/*.ts&quot;],
+  &quot;editor.formatOnSave&quot;: true,
+  &quot;editor.defaultFormatter&quot;: &quot;esbenp.prettier-vscode&quot;,
+  &quot;[feature]&quot;: {
+    &quot;editor.defaultFormatter&quot;: &quot;CucumberOpen.cucumber-official&quot;
+  },
+  &quot;[cucumber]&quot;: {
+    &quot;editor.defaultFormatter&quot;: &quot;CucumberOpen.cucumber-official&quot;
+  }
+}
+</code></pre>
+<ul>
+<li><code>editor.formatOnSave: true</code> — auto-formats every file you save</li>
+<li><code>editor.defaultFormatter</code> — uses Prettier for all files</li>
+<li><code>[feature]</code> and <code>[cucumber]</code> — override to use the Cucumber extension&#39;s own formatter for Gherkin files (Prettier doesn&#39;t format <code>.feature</code> files)</li>
+</ul>
+</li>
+<li><p><strong>Best practices recap</strong>:</p>
+<ul>
+<li><strong>Locators</strong>: prefer <code>getByRole</code>, <code>getByLabel</code>, <code>getByText</code> over CSS/XPath — they auto-wait, are accessibility-first, and break less on DOM changes</li>
+<li><strong>POM</strong>: one class per page, readable locators, public action methods, page-level guards for navigation verification</li>
+<li><strong>Fixtures</strong>: keep setup reusable and lazy — only create what each test asks for</li>
+<li><strong>Env vars</strong>: <code>.env</code> for local dev, native env vars for CI, never commit secrets</li>
+<li><strong>CI-aware config</strong>: <code>forbidOnly</code>, conditional <code>retries</code>/<code>workers</code>/<code>headless</code> via <code>process.env.CI</code></li>
+<li><strong>Tags</strong>: <code>@bdd-tests</code> and <code>@non-bdd-tests</code> on every test so the HTML report tag filter works</li>
+<li><strong>Deliberate failures</strong>: one per suite to demonstrate failure capture (screenshots, videos, traces)</li>
+<li><strong>Independence</strong>: tests should not depend on each other — no shared state, no relying on a previous test&#39;s side effects</li>
+<li><strong>Config</strong>: set timeouts, retries, and failure capture in config — not in test code</li>
+<li><strong>Formatting</strong>: Prettier with <code>.prettierrc</code> + <code>editor.formatOnSave: true</code> for consistent code style</li>
+</ul>
+</li>
+<li><p><strong>How to add a new feature</strong>: create a page class → write tests (BDD or non-BDD) → add env vars if needed → run with <code>--project</code></p>
+</li>
+<li><p><strong>Add-on: README.md for GitHub</strong> — when you&#39;re ready to share your project (GitHub, GitLab, etc.), add a <code>README.md</code> at the root. It introduces others to what your project is and how to use it. A minimal template:</p>
+<pre><code class="language-markdown"># Playwright UI Testing Framework
+
+UI test automation using Playwright with BDD (Gherkin) and Page Object Model.
+
+## Prerequisites
+
+- Node.js 20+
+- npm
+
+## Setup
+
+```bash
+npm run setup       # installs deps + downloads browsers
+cp .env.example .env # configure environment variables
+</code></pre>
+<h2>Running Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it runs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm test</code></td>
+<td>All suites (BDD + non-BDD)</td>
+</tr>
+<tr>
+<td><code>npm run test:bdd</code></td>
+<td>BDD tests only</td>
+</tr>
+<tr>
+<td><code>npm run test:non-bdd</code></td>
+<td>Non-BDD tests only</td>
+</tr>
+<tr>
+<td><code>npm run report</code></td>
+<td>Open Playwright HTML report</td>
+</tr>
+<tr>
+<td><code>npm run allure:serve</code></td>
+<td>Open Allure report</td>
+</tr>
+</tbody></table>
+<h2>Project Structure</h2>
+<pre><code>src/
+  pages/        # Page Object Model classes
+  features/     # Gherkin .feature files
+  steps/        # Step definitions
+  fixtures/     # Custom Playwright fixtures
+tests/
+  non-bdd/      # Non-BDD test specs
+</code></pre>
+<h2>Tech Stack</h2>
+<ul>
+<li>Playwright — test runner and browser automation</li>
+<li>playwright-bdd — BDD/Gherkin support</li>
+<li>Allure — test reporting</li>
+<li>dotenv — environment variable management</li>
+<li>Prettier — code formatting</li>
+</ul>
+<pre><code>
+Keep it short — just enough for someone to clone and run. Update the sections as your project grows.
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>Lesson 18 — Running Tests</h2>
+<p><strong>Time</strong>: 10 min  </p>
+<p>By now you have multiple ways to run tests depending on what you&#39;re working on.</p>
+<ul>
+<li><p><strong>Run everything</strong> (BDD + non-BDD):</p>
+<pre><code class="language-bash">npm test
+</code></pre>
+<p>This runs <code>npx bddgen</code> to compile feature files, then <code>npx playwright test</code> to run all projects.</p>
+</li>
+<li><p><strong>Run only non-BDD tests</strong>:</p>
+<pre><code class="language-bash">npm run test:non-bdd
+</code></pre>
+</li>
+<li><p><strong>Run only BDD tests</strong>:</p>
+<pre><code class="language-bash">npm run test:bdd
+</code></pre>
+<p>Use these during development — faster feedback when you&#39;re working on one suite.</p>
+</li>
+<li><p><strong>Open Playwright&#39;s HTML report</strong>:</p>
+<pre><code class="language-bash">npm run report
+</code></pre>
+<p>Shows pass/fail, test duration, and error details from the last run.</p>
+</li>
+<li><p><strong>Open Allure report</strong>:</p>
+<pre><code class="language-bash">npm run allure:serve
+</code></pre>
+<p>Launches the interactive Allure dashboard with graphs, history, timelines, and failure screenshots/videos.</p>
+</li>
+<li><p><strong>Quick reference</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm test</code></td>
+<td>Run all suites</td>
+</tr>
+<tr>
+<td><code>npm run test:bdd</code></td>
+<td>Run BDD tests only</td>
+</tr>
+<tr>
+<td><code>npm run test:non-bdd</code></td>
+<td>Run non-BDD tests only</td>
+</tr>
+<tr>
+<td><code>npm run report</code></td>
+<td>Open Playwright HTML report</td>
+</tr>
+<tr>
+<td><code>npm run allure:serve</code></td>
+<td>Open Allure report</td>
+</tr>
+</tbody></table>
+</li>
+</ul>
+</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <script>document.querySelectorAll('a').forEach(a => a.target = '_blank');</script>
+</body>
+</html>
