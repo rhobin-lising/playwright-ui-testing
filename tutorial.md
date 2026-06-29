@@ -2,7 +2,7 @@
 
 **Target audience**: Complete beginners — no Playwright, no TypeScript knowledge assumed.<br>
 **Format**: Short, focused lessons with one takeaway each. Libraries installed incrementally as they're introduced.<br>
-**Application Under Test**: `https://www.saucedemo.com` — an official testing website provided by **Sauce Labs** (the company behind the cross-browser testing platform). It's a mock e-commerce site built specifically for practicing test automation with known users and deliberate error states.
+**Application Under Test**: [https://www.saucedemo.com](https://www.saucedemo.com) — an official testing website provided by **Sauce Labs** (the company behind the cross-browser testing platform). It's a mock e-commerce site built specifically for practicing test automation with known users and deliberate error states.
 
 ## Table of Contents
 
@@ -192,7 +192,7 @@ After running `npm init playwright@latest`, you'll see these files/folders. Here
 
   - `page.goto(...)` — tells the browser tab to navigate to a URL
   - `await` — wait for the page to finish loading before moving to the next line
-  - **Application Under Test**: we're using `https://www.saucedemo.com` — an official testing website provided by **Sauce Labs** (the company behind the cross-browser testing platform). It's a mock e-commerce site built specifically for practicing test automation. It has known users, expected behaviors, and deliberate error states — perfect for learning without needing your own app.
+  - **Application Under Test**: we're using [https://www.saucedemo.com](https://www.saucedemo.com) — an official testing website provided by **Sauce Labs** (the company behind the cross-browser testing platform). It's a mock e-commerce site built specifically for practicing test automation. It has known users, expected behaviors, and deliberate error states — perfect for learning without needing your own app.
 
   ```ts
   test('has title', async ({ page }) => {

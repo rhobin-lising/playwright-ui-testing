@@ -70,7 +70,7 @@
   <div class="container"><h1>Tutorial: Playwright UI Testing from Scratch</h1>
 <p><strong>Target audience</strong>: Complete beginners — no Playwright, no TypeScript knowledge assumed.<br>
 <strong>Format</strong>: Short, focused lessons with one takeaway each. Libraries installed incrementally as they&#39;re introduced.<br>
-<strong>Application Under Test</strong>: <code>https://www.saucedemo.com</code> — an official testing website provided by <strong>Sauce Labs</strong> (the company behind the cross-browser testing platform). It&#39;s a mock e-commerce site built specifically for practicing test automation with known users and deliberate error states.</p>
+<strong>Application Under Test</strong>: <a href="https://www.saucedemo.com" target="_blank">https://www.saucedemo.com</a> — an official testing website provided by <strong>Sauce Labs</strong> (the company behind the cross-browser testing platform). It&#39;s a mock e-commerce site built specifically for practicing test automation with known users and deliberate error states.</p>
 <h2>Table of Contents</h2>
 <table>
 <thead>
@@ -338,7 +338,7 @@ npm init playwright@latest
 <ul>
       <li><code>page.goto(...)</code> — tells the browser tab to navigate to a URL</li>
       <li><code>await</code> — wait for the page to finish loading before moving to the next line</li>
-      <li><strong>Application Under Test</strong>: we&#39;re using <code>https://www.saucedemo.com</code> — an official testing website provided by <strong>Sauce Labs</strong> (the company behind the cross-browser testing platform). It&#39;s a mock e-commerce site built specifically for practicing test automation. It has known users, expected behaviors, and deliberate error states — perfect for learning without needing your own app.</li>
+      <li><strong>Application Under Test</strong>: we&#39;re using <a href="https://www.saucedemo.com" target="_blank">https://www.saucedemo.com</a> — an official testing website provided by <strong>Sauce Labs</strong> (the company behind the cross-browser testing platform). It&#39;s a mock e-commerce site built specifically for practicing test automation. It has known users, expected behaviors, and deliberate error states — perfect for learning without needing your own app.</li>
       </ul>
       <pre><code class="language-ts">test(&#39;has title&#39;, async ({ page }) =&gt; {
         await page.goto(&#39;https://www.saucedemo.com&#39;);
