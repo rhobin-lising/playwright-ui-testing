@@ -6,17 +6,18 @@ A practice project covering the basics of Playwright UI testing, designed to be 
 
 ## What's Inside
 
-| Feature                     | Purpose                                                                |
-| --------------------------- | ---------------------------------------------------------------------- |
-| **Playwright**              | Cross-browser automation engine                                        |
-| **Page Object Model**       | Reusable page abstractions decoupling test logic from UI selectors     |
-| **BDD (playwright-bdd)**    | Gherkin feature files + step definitions                               |
-| **Non-BDD (POM direct)**    | Plain Playwright tests using page objects directly                     |
-| **dotenv**                  | Environment variable management with explicit config path              |
-| **Allure Reporting**        | Interactive HTML reports with screenshots, videos, and traces          |
-| **Prettier**                | Consistent code formatting                                             |
-| **VS Code integration**     | Cucumber extension auto-complete and step-definition navigation        |
-| **Project-based isolation** | `bdd-tests` and `non-bdd-tests` projects run independently or together |
+| Feature                     | Purpose                                                                 |
+| --------------------------- | ----------------------------------------------------------------------- |
+| **Playwright**              | Cross-browser automation engine                                         |
+| **Page Object Model**       | Reusable page abstractions decoupling test logic from UI selectors      |
+| **BDD (playwright-bdd)**    | Gherkin feature files + step definitions                                |
+| **Non-BDD (POM direct)**    | Plain Playwright tests using page objects directly                      |
+| **dotenv**                  | Environment variable management with explicit config path               |
+| **Allure Reporting**        | Interactive HTML reports with screenshots, videos, and traces           |
+| **Prettier**                | Consistent code formatting                                              |
+| **VS Code integration**     | Cucumber extension auto-complete and step-definition navigation         |
+| **Project-based isolation** | `bdd-tests` and `non-bdd-tests` projects run independently or together  |
+| **ESLint**                  | Static code analysis enforcing Playwright and TypeScript best practices |
 
 ---
 
@@ -139,9 +140,9 @@ Locator getter methods use `private` by default so tests interact through the pa
 
 | Modifier    | In class | In subclass | From test |
 | ----------- | :------: | :---------: | :-------: |
-| `private`   | ✅       | ❌          | ❌        |
-| `protected` | ✅       | ✅          | ❌        |
-| `public`    | ✅       | ✅          | ✅        |
+| `private`   |    ✅    |     ❌      |    ❌     |
+| `protected` |    ✅    |     ✅      |    ❌     |
+| `public`    |    ✅    |     ✅      |    ✅     |
 
 ### Custom Fixtures
 
