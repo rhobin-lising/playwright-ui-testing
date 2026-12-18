@@ -39,7 +39,7 @@ A practice project covering the basics of Playwright UI testing, designed to be 
 ├── .prettierrc          # Code formatting rules
 ├── eslint.config.mjs    # ESLint rules (Playwright + TypeScript)
 ├── .husky/
-│   └── pre-commit       # Windows PATH fix + lint-staged + typecheck
+│   └── pre-commit       # Runs lint-staged + typecheck on commit
 └── .vscode/             # VS Code settings (Cucumber, Prettier, ESLint)
 ```
 
@@ -123,15 +123,6 @@ Allure raw results are written to `allure-results/` on every test run. Screensho
 
 ---
 
-## Deliberate Failures
-
-Both test suites include one deliberately failing scenario to demonstrate failure capture:
-
-- **BDD**: `src/features/LoginTest.feature` — scenario ID 1 in "Empty Credentials"
-- **Non-BDD**: `tests/non-bdd/login.spec.ts` — "unsuccessful login - empty username"
-
----
-
 ## Pre-Commit Hooks (Husky + lint-staged)
 
 A Husky `pre-commit` hook runs automatically on every commit:
@@ -143,47 +134,25 @@ A Husky `pre-commit` hook runs automatically on every commit:
 - `eslint --fix` / `prettier --write` edit files in place — if a hook changes a file, `git add` it again before committing
 - No tests are run by the hook — use `npm test` separately
 
-### Windows + GitHub Desktop fix
+### Windows + GitHub Desktop note
 
-GitHub Desktop launches Git with a limited `PATH`, so the hook can't always find `npx` and `npm`. The committed `.husky/pre-commit` handles this by adding the default Windows Node.js install path first:
+GitHub Desktop can launch Git hooks with a limited `PATH`, which may cause commands like `npx` or `npm` to fail in the pre-commit hook.
 
-```sh
-export PATH="/c/Program Files/nodejs:$PATH"
-```
+If that happens on Windows, a reliable fix is to update your **system** `PATH` so the Git `bin` directory is available and resolves before conflicting entries:
 
-If Node.js is installed elsewhere (e.g. via nvm), update that line to your Node.js folder, or add the equivalent export to `C:\Users\<username>\.config\husky\init.sh` instead. Restart GitHub Desktop after changing it.
+1. Open **System Properties** → **Environment Variables**.
+2. Under **System variables**, edit `Path`.
+3. Add your Git `bin` path (for example, `C:\Program Files\Git\bin`) if it is missing.
+4. Move that `Git\bin` entry above `...\Git\cmd`.
+5. Restart GitHub Desktop (so it picks up the updated PATH).
+
+The committed `.husky/pre-commit` hook is intentionally minimal (`npx lint-staged` + `npm run typecheck`) and does not hardcode machine-specific paths.
 
 ---
 
-## Design Philosophy
+## More
 
-### Test-style flexibility
-
-Both BDD and non-BDD tests share the same Page Object Model (`src/pages/`). You can start with either approach and switch later without rewriting tests.
-
-### Environment-first configuration
-
-Sensitive data lives in `.env`, not in code. The `dotenv` setup loads values at startup. `baseURL` has no fallback — missing `.env` throws a clear error instead of running against the wrong environment. Non-BDD tests use `??` for their inline variables so a single missing env var won't break them.
-
-### Page Object Model
-
-- `BasePage` (`src/pages/BasePage.ts`) — shared base class with `protected readonly page` and `goto(url)`
-- `LoginPage`, `InventoryPage` — extend `BasePage`, use getter methods for locators with `private` access modifiers
-- Tests interact through public methods (`login()`, `getErrorMessage()`, `expectOnPage()`), never directly with locators
-
-### Access Modifiers
-
-Locator getter methods use `private` by default so tests interact through the page's public API (`login()`, `getErrorMessage()`) rather than manipulating elements directly. This enforces encapsulation — if a selector changes, you update one file, not every test.
-
-| Modifier    | In class | In subclass | From test |
-| ----------- | :------: | :---------: | :-------: |
-| `private`   |    ✅    |     ❌      |    ❌     |
-| `protected` |    ✅    |     ✅      |    ❌     |
-| `public`    |    ✅    |     ✅      |    ✅     |
-
-### Custom Fixtures
-
-Page objects are provided to tests as custom fixtures via `src/fixtures/fixtures.ts`. When using custom fixtures, import `test` from the fixture file (`../fixtures/fixtures`), **not** from `@playwright/test` — otherwise your fixtures won't be available.
+- [Project notes](docs/project-notes.md) — deliberate failures and design philosophy
 
 ---
 
