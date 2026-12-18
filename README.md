@@ -187,7 +187,7 @@ Page objects are provided to tests as custom fixtures via `src/fixtures/fixtures
 
 ---
 
-## Acknowledgements
+## Helpful Links
 
 - **Playwright** — [playwright.dev](https://playwright.dev)
 - **playwright-bdd** — [vitalets.github.io/playwright-bdd](https://vitalets.github.io/playwright-bdd)
