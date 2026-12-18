@@ -24,9 +24,9 @@
 | 14 | BDD (playwright-bdd) | 65 min |
 | 15 | Allure Reporting | 25 min |
 | 16 | Cleaning Up the Config | 15 min |
-| 17 | Full Framework & Best Practices | 30 min |
+| 17 | Full Framework, ESLint & Pre-Commit Hooks | 50 min |
 | 18 | Running Tests | 10 min |
-| **Total** | | **~10 hours** |
+| **Total** | | **~10 hours 20 min** |
 
 ---
 
@@ -132,7 +132,7 @@ After running `npm init playwright@latest`, you'll see these files/folders. Here
       "outDir": "./out",
       "types": ["node"]
     },
-    "include": ["src/**/*.ts", "playwright.config.ts"],
+    "include": ["src/**/*.ts", "tests/**/*.ts", "playwright.config.ts"],
     "exclude": ["node_modules"]
   }
   ```
@@ -140,7 +140,7 @@ After running `npm init playwright@latest`, you'll see these files/folders. Here
   Key settings:
   - `target: ES2022`, `module: commonjs` — compiles modern TypeScript to Node-compatible JavaScript
   - `strict: true` — catches more errors at compile time (e.g., null checks)
-  - `include` — which files TypeScript type-checks (your source files + config)
+  - `include` — which files TypeScript type-checks: source files, test files, and config. This is what `npm run typecheck` covers later.
   - You rarely touch this file, but it's essential for IDE type-checking.
 - **`.gitignore`** — tells Git which files/folders to ignore.  
 
@@ -149,15 +149,21 @@ After running `npm init playwright@latest`, you'll see these files/folders. Here
   `.gitignore` tells Git "don't upload these files" — things like secrets (`.env`), downloaded libraries (`node_modules/`), and generated reports. The `npm init` command creates a basic `.gitignore`. By the end of this course it will look like this:
 
   ```
-  node_modules/
-  /playwright-report/
-  /test-results/
+  # Environment
+  /.env
+
+  # Allure
   /allure-results/
   /allure-report/
-  /.features-gen/
+
+  # Playwright
+  node_modules/
+  /test-results/
+  /playwright-report/
+  /blob-report/
   /playwright/.cache/
   /playwright/.auth/
-  /.env
+  /.features-gen/
   ```
 
   Generated folders (`allure-results/`, `.features-gen/`, `playwright-report/`) don't need to be in Git — they're rebuilt when you run tests. Secrets (`.env`) stay local. Don't worry about memorizing these now; each entry will make sense when we add the tool that creates it.
@@ -1153,7 +1159,7 @@ This is where test automation gets professional. The Page Object Model (POM) is 
 
   ```json
   {
-    "cucumber.features": ["src/features/*.feature"],
+    "cucumber.features": ["src/features/**/*.feature"],
     "cucumber.glue": ["src/steps/**/*.ts"],
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "esbenp.prettier-vscode"
@@ -1430,16 +1436,22 @@ In Lesson 14 you added the `bdd-tests` project alongside `non-bdd-tests`. Both p
   │   └── fixtures/     # Custom fixtures with typed test objects
   ├── tests/
   │   └── non-bdd/      # Non-BDD test specs using POM directly
+  ├── docs/
+  │   └── project-notes.md  # Design philosophy + deliberate failures
   ├── .vscode/
-  │   └── settings.json # VS Code config — Cucumber extension, Prettier
+  │   └── settings.json # VS Code config — Cucumber, Prettier, ESLint fix-on-save
+  ├── .husky/
+  │   └── pre-commit    # Runs lint-staged + typecheck on commit
   ├── .features-gen/    # Auto-generated BDD specs (do not edit)
   ├── playwright.config.ts  # Central config — projects, reporters, baseURL, timeouts
+  ├── eslint.config.mjs # ESLint rules (Playwright + TypeScript)
   ├── tsconfig.json     # TypeScript compiler options
   ├── .prettierrc       # Prettier formatting rules
+  ├── README.md         # Project overview and quick-start
   ├── .env              # Local env vars (gitignored)
   ├── .env.example      # Template env vars (committed)
   ├── .gitignore        # Files/folders Git should ignore
-  └── package.json      # Scripts, dependencies
+  └── package.json      # Scripts, dependencies, lint-staged config
   ```
 
 - **Package scripts** — put common commands in `package.json` so the team runs the same things the same way:
@@ -1449,16 +1461,28 @@ In Lesson 14 you added the `bdd-tests` project alongside `non-bdd-tests`. Both p
     "scripts": {
       "setup": "npm install && npx playwright install",
       "setup:info": "echo 'Installs dependencies and downloads Playwright browsers'",
+      "lint": "eslint .",
+      "lint:fix": "eslint . --fix",
+      "typecheck": "tsc --noEmit",
       "test": "npx bddgen && npx playwright test",
       "test:info": "echo 'Runs all suites (BDD + non-BDD)'",
-      "test:bdd": "npx bddgen && npx playwright test --project bdd-tests",
+      "test:ui": "npx bddgen && npx playwright test --ui",
+      "test:ui:info": "echo 'Opens Playwright UI mode'",
+      "test:bdd": "npx bddgen && npx playwright test --project=bdd-tests",
       "test:bdd:info": "echo 'Runs BDD tests only'",
       "test:non-bdd": "npx playwright test --project non-bdd-tests",
       "test:non-bdd:info": "echo 'Runs non-BDD tests only'",
+      "bddgen": "npx bddgen",
+      "bddgen:info": "echo 'Generates test files from .feature files'",
       "report": "npx playwright show-report",
       "report:info": "echo 'Opens Playwright HTML report'",
       "allure:serve": "npx allure serve allure-results",
-      "allure:serve:info": "echo 'Opens Allure report in browser'"
+      "allure:serve:info": "echo 'Opens Allure report in browser'",
+      "prepare": "husky"
+    },
+    "lint-staged": {
+      "*.{js,jsx,ts,tsx}": ["eslint --fix", "prettier --write"],
+      "*.{json,md,yml,yaml}": ["prettier --write"]
     }
   }
   ```
@@ -1466,6 +1490,9 @@ In Lesson 14 you added the `bdd-tests` project alongside `non-bdd-tests`. Both p
   - `npm run setup` — installs dependencies and downloads browsers (run once when cloning)
   - `npm test` — runs everything (BDD + non-BDD)
   - `npm run test:bdd` / `test:non-bdd` — runs one suite at a time during development
+  - `npm run lint` / `lint:fix` / `typecheck` — code quality checks (see the ESLint section below)
+  - `npm run bddgen` — regenerates the BDD specs without running tests
+  - `prepare` — runs automatically after `npm install`, installing the Husky hooks (covered below)
   - Append `:info` to any script name to see what it does without running it
 
 - **CI vs Local — how env vars work**:
@@ -1515,6 +1542,115 @@ In Lesson 14 you added the `bdd-tests` project alongside `non-bdd-tests`. Both p
   - `editor.defaultFormatter` — uses Prettier for all files
   - `[feature]` and `[cucumber]` — override to use the Cucumber extension's own formatter for Gherkin files (Prettier doesn't format `.feature` files)
 
+- **ESLint — static analysis for Playwright + TypeScript** — catches mistakes before tests run: missing `await`s, `waitForTimeout`, `test.only`, unhandled promises, and Playwright anti-patterns. Prettier handles formatting; ESLint handles correctness. They don't overlap.
+
+  **Install** (dev dependencies):
+
+  ```bash
+  npm i -D eslint @eslint/js typescript-eslint eslint-plugin-playwright eslint-config-prettier
+  ```
+
+  Create `eslint.config.mjs` (ESLint's flat config format):
+
+  ```js
+  import eslint from '@eslint/js';
+  import tseslint from 'typescript-eslint';
+  import playwright from 'eslint-plugin-playwright';
+  import prettierConfig from 'eslint-config-prettier';
+
+  export default tseslint.config(
+    {
+      ignores: [
+        'node_modules/**',
+        '.features-gen/**',
+        'playwright-report/**',
+        'allure-results/**',
+        'allure-report/**',
+        'test-results/**',
+      ],
+    },
+    eslint.configs.recommended,
+    ...tseslint.configs.recommended,
+    {
+      ...playwright.configs['flat/recommended'],
+      files: ['tests/**', 'src/**'],
+      rules: {
+        ...playwright.configs['flat/recommended'].rules,
+        'no-console': 'warn',
+        'playwright/missing-playwright-await': 'error',
+        'playwright/no-wait-for-timeout': 'warn',
+        'playwright/expect-expect': ['warn', { assertFunctionPatterns: ['^expect.*'] }],
+      },
+    },
+    // Assertions live in BDD step definitions and Page Object methods — allow expect() there
+    {
+      files: ['src/steps/**', 'src/pages/**'],
+      rules: {
+        'playwright/no-standalone-expect': 'off',
+      },
+    },
+    prettierConfig,
+  );
+  ```
+
+  - `ignores` — generated/report folders don't need linting
+  - `eslint.configs.recommended` + `tseslint.configs.recommended` — standard JS/TS rules
+  - `playwright.configs['flat/recommended']` — Playwright-specific rules, scoped to `tests/**` and `src/**`
+  - `playwright/no-standalone-expect` is turned off only for `src/steps/**` and `src/pages/**` — those files put `expect()` inside step functions and page methods rather than directly inside a `test()` block
+  - `prettierConfig` goes **last** — it disables ESLint formatting rules that would conflict with Prettier
+
+  Add ESLint auto-fix on save to `.vscode/settings.json`:
+
+  ```json
+  {
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    },
+    "eslint.validate": ["javascript", "typescript"]
+  }
+  ```
+
+  Run it:
+
+  ```bash
+  npm run lint        # report problems
+  npm run lint:fix    # auto-fix what it can
+  npm run typecheck   # tsc --noEmit
+  ```
+
+- **Husky + lint-staged — pre-commit hooks** — run the quality checks automatically on commit so broken or unformatted code never lands in Git history.
+
+  **Install** (dev dependencies):
+
+  ```bash
+  npm i -D husky lint-staged
+  ```
+
+  Add `"prepare": "husky"` to `package.json` scripts — `npm install` runs it automatically and installs the hooks, so teammates don't do any manual hook setup after cloning.
+
+  Create `.husky/pre-commit`:
+
+  ```sh
+  npx lint-staged
+  npm run typecheck
+  ```
+
+  Configure lint-staged in `package.json` (shown in the scripts block above) so only **staged** files get `eslint --fix` + `prettier --write`, while `typecheck` runs across the whole project:
+
+  ```json
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": ["eslint --fix", "prettier --write"],
+    "*.{json,md,yml,yaml}": ["prettier --write"]
+  }
+  ```
+
+  - `npx lint-staged` — runs `eslint --fix` and `prettier --write` on staged `*.{js,jsx,ts,tsx}` files, and `prettier --write` on staged `*.{json,md,yml,yaml}` files
+  - `npm run typecheck` — runs `tsc --noEmit` across the whole project (`src/`, `tests/`, `playwright.config.ts`), not just staged files
+  - `.feature` files aren't covered by lint-staged — VS Code's Cucumber extension formats them via the `[feature]` override above
+  - `eslint --fix` / `prettier --write` edit files in place — if the hook changes a file, `git add` it again before committing
+  - No tests are run by the hook — use `npm test` separately
+  - **Windows + GitHub Desktop**: GitHub Desktop can launch Git hooks with a limited `PATH`, so `npx` / `npm` may not be found. If that happens, add your Git `bin` path (e.g. `C:\Program Files\Git\bin`) to the **system** `Path` and move it above `...\Git\cmd`, then restart GitHub Desktop. Keep the hook itself minimal — don't hardcode machine-specific paths in it.
+
 - **Best practices recap**:
   - **Locators**: prefer `getByRole`, `getByLabel`, `getByText` over CSS/XPath — they auto-wait, are accessibility-first, and break less on DOM changes
   - **POM**: one class per page, readable locators, public action methods, page-level guards for navigation verification
@@ -1526,6 +1662,8 @@ In Lesson 14 you added the `bdd-tests` project alongside `non-bdd-tests`. Both p
   - **Independence**: tests should not depend on each other — no shared state, no relying on a previous test's side effects
   - **Config**: set timeouts, retries, and failure capture in config — not in test code
   - **Formatting**: Prettier with `.prettierrc` + `editor.formatOnSave: true` for consistent code style
+  - **Linting**: ESLint (`npm run lint` / `lint:fix`) catches Playwright anti-patterns — missing `await`, `waitForTimeout`, `test.only`, etc.
+  - **Pre-commit hooks**: Husky + lint-staged run `eslint --fix`, `prettier --write`, and a full `typecheck` on every commit — re-add files the hook auto-fixes
 
 - **How to add a new feature**: create a page class → write tests (BDD or non-BDD) → add env vars if needed → run with `--project`
 
@@ -1548,6 +1686,8 @@ In Lesson 14 you added the `bdd-tests` project alongside `non-bdd-tests`. Both p
   cp .env.example .env # configure environment variables
   ```
 
+  Husky hooks install automatically during `npm install` (`prepare` script).
+
   ## Running Tests
 
   | Command | What it runs |
@@ -1555,6 +1695,8 @@ In Lesson 14 you added the `bdd-tests` project alongside `non-bdd-tests`. Both p
   | `npm test` | All suites (BDD + non-BDD) |
   | `npm run test:bdd` | BDD tests only |
   | `npm run test:non-bdd` | Non-BDD tests only |
+  | `npm run lint` | ESLint across the project |
+  | `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
   | `npm run report` | Open Playwright HTML report |
   | `npm run allure:serve` | Open Allure report |
 
@@ -1577,6 +1719,8 @@ In Lesson 14 you added the `bdd-tests` project alongside `non-bdd-tests`. Both p
   - Allure — test reporting
   - dotenv — environment variable management
   - Prettier — code formatting
+  - ESLint — static analysis for Playwright and TypeScript
+  - Husky + lint-staged — pre-commit checks (lint, format, typecheck)
   ```
 
   Keep it short — just enough for someone to clone and run. Update the sections as your project grows.
@@ -1627,12 +1771,27 @@ By now you have multiple ways to run tests depending on what you're working on.
 
   Launches the interactive Allure dashboard with graphs, history, timelines, and failure screenshots/videos.
 
+- **Lint, format & type-check**:
+
+  ```bash
+  npm run lint        # ESLint across the project
+  npm run lint:fix    # ESLint with auto-fix
+  npm run typecheck   # tsc --noEmit
+  ```
+
+  These also run automatically in the pre-commit hook (`eslint --fix` + `prettier --write` on staged files, then a full-project `typecheck`). To re-run BDD spec generation without running tests: `npm run bddgen`. For Playwright's interactive UI mode: `npm run test:ui`.
+
 - **Quick reference**:
   | Command | What it does |
   |---|---|
   | `npm test` | Run all suites |
   | `npm run test:bdd` | Run BDD tests only |
   | `npm run test:non-bdd` | Run non-BDD tests only |
+  | `npm run test:ui` | Open Playwright UI mode |
+  | `npm run bddgen` | Regenerate BDD specs from `.feature` files |
+  | `npm run lint` | ESLint across the project |
+  | `npm run lint:fix` | ESLint with auto-fix |
+  | `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
   | `npm run report` | Open Playwright HTML report |
   | `npm run allure:serve` | Open Allure report |
 
