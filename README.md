@@ -15,9 +15,10 @@ A practice project covering the basics of Playwright UI testing, designed to be 
 | **dotenv**                  | Environment variable management with explicit config path               |
 | **Allure Reporting**        | Interactive HTML reports with screenshots, videos, and traces           |
 | **Prettier**                | Consistent code formatting                                              |
-| **VS Code integration**     | Cucumber extension auto-complete and step-definition navigation         |
+| **VS Code integration**     | Cucumber navigation, Prettier format-on-save, ESLint fix-on-save        |
 | **Project-based isolation** | `bdd-tests` and `non-bdd-tests` projects run independently or together  |
 | **ESLint**                  | Static code analysis enforcing Playwright and TypeScript best practices |
+| **Husky & lint-staged**     | Pre-commit: ESLint + Prettier on staged files, full-project typecheck   |
 
 ---
 
@@ -36,7 +37,10 @@ A practice project covering the basics of Playwright UI testing, designed to be 
 ├── .env                 # Local environment variables (gitignored)
 ├── .env.example         # Environment variable template
 ├── .prettierrc          # Code formatting rules
-└── .vscode/             # VS Code workspace settings
+├── eslint.config.mjs    # ESLint rules (Playwright + TypeScript)
+├── .husky/
+│   └── pre-commit       # Windows PATH fix + lint-staged + typecheck
+└── .vscode/             # VS Code settings (Cucumber, Prettier, ESLint)
 ```
 
 ---
@@ -55,7 +59,7 @@ git clone <repo>
 npm run setup
 ```
 
-This installs dependencies and downloads Playwright browsers.
+This installs dependencies and downloads Playwright browsers. `npm install` also runs the `prepare` script, which installs the Husky pre-commit hook automatically — no manual hook setup is needed.
 
 ---
 
@@ -74,11 +78,21 @@ npx playwright test --grep "@bdd-tests"
 npx playwright test --grep "@non-bdd-tests"
 ```
 
-Add `:info` after any script name to see its description:
+Add `:info` after a script name to see its description (where an `:info` variant exists):
 
 ```bash
 npm run test:info
 ```
+
+### Code quality checks
+
+```bash
+npm run lint           # ESLint across the project
+npm run lint:fix       # ESLint with auto-fix
+npm run typecheck      # tsc --noEmit (also run by the pre-commit hook)
+```
+
+`lint`, `lint:fix`, and `typecheck` don't have `:info` variants. They mirror what runs automatically on commit; see [Pre-Commit Hooks](#pre-commit-hooks-husky--lint-staged).
 
 ---
 
@@ -115,6 +129,29 @@ Both test suites include one deliberately failing scenario to demonstrate failur
 
 - **BDD**: `src/features/LoginTest.feature` — scenario ID 1 in "Empty Credentials"
 - **Non-BDD**: `tests/non-bdd/login.spec.ts` — "unsuccessful login - empty username"
+
+---
+
+## Pre-Commit Hooks (Husky + lint-staged)
+
+A Husky `pre-commit` hook runs automatically on every commit:
+
+1. `npx lint-staged` — runs `eslint --fix` and `prettier --write` on staged `*.{js,jsx,ts,tsx}` files, and `prettier --write` on staged `*.{json,md,yml,yaml}` files
+2. `npm run typecheck` — runs `tsc --noEmit` across the whole project (`src/`, `tests/`, `playwright.config.ts`), not just staged files
+
+- `.feature` files aren't covered by lint-staged — VS Code uses the Cucumber extension formatter for them
+- `eslint --fix` / `prettier --write` edit files in place — if a hook changes a file, `git add` it again before committing
+- No tests are run by the hook — use `npm test` separately
+
+### Windows + GitHub Desktop fix
+
+GitHub Desktop launches Git with a limited `PATH`, so the hook can't always find `npx` and `npm`. The committed `.husky/pre-commit` handles this by adding the default Windows Node.js install path first:
+
+```sh
+export PATH="/c/Program Files/nodejs:$PATH"
+```
+
+If Node.js is installed elsewhere (e.g. via nvm), update that line to your Node.js folder, or add the equivalent export to `C:\Users\<username>\.config\husky\init.sh` instead. Restart GitHub Desktop after changing it.
 
 ---
 
@@ -157,4 +194,8 @@ Page objects are provided to tests as custom fixtures via `src/fixtures/fixtures
 - **Allure Framework** — [docs.qameta.io/allure-report](https://docs.qameta.io/allure-report)
 - **SauceDemo** — test site at [saucedemo.com](https://www.saucedemo.com)
 - **Prettier** — [prettier.io](https://prettier.io)
+- **ESLint** — [eslint.org](https://eslint.org)
+- **Husky** — [typicode.github.io/husky](https://typicode.github.io/husky)
+- **lint-staged** — [github.com/okonet/lint-staged](https://github.com/okonet/lint-staged)
+- **TypeScript** — [typescriptlang.org](https://www.typescriptlang.org)
 - **dotenv** — [github.com/motdotla/dotenv](https://github.com/motdotla/dotenv)

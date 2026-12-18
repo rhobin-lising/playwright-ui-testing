@@ -8,6 +8,7 @@
     "setup:info": "echo 'Run this once after cloning the project'",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
     "test": "npx bddgen && npx playwright test",
     "test:info": "echo 'Run all suites (BDD + non-BDD)'",
     "test:ui": "npx bddgen && npx playwright test --ui",
@@ -21,7 +22,8 @@
     "report": "npx playwright show-report",
     "report:info": "echo 'Open Playwright HTML report'",
     "allure:serve": "npx allure serve allure-results",
-    "allure:serve:info": "echo 'Serve Allure report in browser'"
+    "allure:serve:info": "echo 'Serve Allure report in browser'",
+    "prepare": "husky"
   },
   "keywords": [],
   "author": "",
@@ -37,8 +39,20 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-playwright": "^2.12.3",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "playwright-bdd": "^9.2.0",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
   }
 }
