@@ -6,6 +6,8 @@
   "scripts": {
     "setup": "npm install && npx playwright install",
     "setup:info": "echo 'Run this once after cloning the project'",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "test": "npx bddgen && npx playwright test",
     "test:info": "echo 'Run all suites (BDD + non-BDD)'",
     "test:ui": "npx bddgen && npx playwright test --ui",
@@ -26,12 +28,17 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.61.1",
     "@types/node": "^26.0.1",
     "allure-commandline": "^2.43.0",
     "allure-playwright": "^3.10.2",
     "dotenv": "^17.4.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-playwright": "^2.12.3",
     "playwright-bdd": "^9.2.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

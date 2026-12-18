@@ -8,5 +8,9 @@
   },
   "[cucumber]": {
     "editor.defaultFormatter": "CucumberOpen.cucumber-official"
-  }
+  },
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "eslint.validate": ["javascript", "typescript"]
 }
